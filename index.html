@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gajer Inventory & Procedures</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ==========================================================================
+           GAJER BRAND DESIGN TOKENS — LIGHT (ROSE GOLD) & DARK (WARM ESPRESSO)
+           ========================================================================== */
+        :root, [data-theme="light"] {
+            --primary: #B76E79;
+            --primary-hover: #A05B66;
+            --primary-soft: rgba(183, 110, 121, 0.12);
+            --accent: #D4AF37;
+            --accent-soft: rgba(212, 175, 55, 0.15);
+            --text-dark: #4A3B32;
+            --text-muted: #8A7367;
+            --surface-tint: #F7EFEB;
+            --bg: #FCFAF8;
+            --card: #FFFFFF;
+            --border: #E8DFDA;
+            --danger: #DC2626;
+            --danger-soft: rgba(220, 38, 38, 0.10);
+            --warning: #C27803;
+            --warning-soft: rgba(217, 119, 6, 0.13);
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.12);
+            --shadow-sm: 0 1px 3px rgba(74, 59, 50, 0.06);
+            --shadow-md: 0 6px 18px rgba(74, 59, 50, 0.08);
+            --shadow-lg: 0 14px 36px rgba(74, 59, 50, 0.16);
+            --overlay: rgba(42, 31, 26, 0.48);
+            --btn-primary-text: #FFFFFF;
+        }
+
+        [data-theme="dark"] {
+            --primary: #D48A95;
+            --primary-hover: #E09BA5;
+            --primary-soft: rgba(212, 138, 149, 0.16);
+            --accent: #E2C15A;
+            --accent-soft: rgba(226, 193, 90, 0.16);
+            --text-dark: #F5EDE8;
+            --text-muted: #B8A398;
+            --surface-tint: #312722;
+            --bg: #1B1512;
+            --card: #261E1A;
+            --border: #3E322C;
+            --danger: #F87171;
+            --danger-soft: rgba(248, 113, 113, 0.16);
+            --warning: #FBBF24;
+            --warning-soft: rgba(251, 191, 36, 0.16);
+            --success: #34D399;
+            --success-soft: rgba(52, 211, 153, 0.16);
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+            --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.38);
+            --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.56);
+            --overlay: rgba(12, 9, 8, 0.74);
+            --btn-primary-text: #1B1512;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Theme helpers */
+        .bg-app { background-color: var(--bg); }
+        .bg-card { background-color: var(--card); }
+        .bg-tint { background-color: var(--surface-tint); }
+        .text-main { color: var(--text-dark); }
+        .text-muted { color: var(--text-muted); }
+        .border-warm { border-color: var(--border); }
+        .shadow-card { box-shadow: var(--shadow-sm); }
+        .shadow-elevated { box-shadow: var(--shadow-md); }
+
+        /* Tactile SOVEREIGN-style Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 40px;
+            padding: 0.55rem 1.05rem;
+            border-radius: 0.7rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .btn:active:not(:disabled) { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--btn-primary-text);
+            box-shadow: 0 2px 8px rgba(183, 110, 121, 0.28);
+        }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+
+        .btn-secondary {
+            background-color: var(--surface-tint);
+            color: var(--text-dark);
+            border-color: var(--border);
+        }
+        .btn-secondary:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--text-muted);
+        }
+        .btn-ghost:hover:not(:disabled) { background-color: var(--surface-tint); color: var(--text-dark); }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: #FFFFFF;
+        }
+        .btn-danger:hover:not(:disabled) { opacity: 0.92; }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            min-height: 38px;
+            padding: 0.45rem;
+            border-radius: 0.6rem;
+            background-color: var(--surface-tint);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+        .btn-icon:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+        .btn-icon:active:not(:disabled) { transform: scale(0.94); }
+
+        /* Inputs */
+        .input-field {
+            width: 100%;
+            min-height: 40px;
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.65rem;
+            border: 1px solid var(--border);
+            background-color: var(--card);
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+        .input-field:disabled {
+            background-color: var(--surface-tint);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Filter & Staff Pills */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: 34px;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background-color: var(--card);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .pill:hover { border-color: var(--primary); color: var(--primary); }
+        .pill:active { transform: scale(0.96); }
+        .pill.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: var(--btn-primary-text);
+        }
+
+        /* Sync Pill */
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.32rem 0.7rem;
+            border-radius: 9999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .sync-pill.synced { background: var(--success-soft); color: var(--success); border-color: transparent; }
+        .sync-pill.syncing { background: var(--accent-soft); color: var(--warning); border-color: transparent; }
+        .sync-pill.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+        .sync-pill.local { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 0.9s linear infinite; }
+
+        /* Responsive Navigation Shell (>= 900px Desktop Sidebar / < 900px Mobile Bars) */
+        .desktop-sidebar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 256px;
+            background-color: var(--card);
+            border-right: 1px solid var(--border);
+            z-index: 30;
+            flex-direction: column;
+        }
+        .mobile-topbar {
+            display: flex;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+        .mobile-bottomnav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 30;
+            background-color: var(--card);
+            border-top: 1px solid var(--border);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .main-content {
+            padding: 1rem 1rem 6rem 1rem;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 900px) {
+            .desktop-sidebar { display: flex; }
+            .mobile-topbar { display: none; }
+            .mobile-bottomnav { display: none; }
+            .main-content {
+                margin-left: 256px;
+                padding: 1.75rem 2.25rem 3rem 2.25rem;
+                max-width: calc(100% - 256px);
+            }
+        }
+
+        /* Sidebar Nav Link */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            min-height: 44px;
+            padding: 0.68rem 0.95rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .nav-item:hover { background-color: var(--surface-tint); color: var(--text-dark); }
+        .nav-item.active { background-color: var(--primary-soft); color: var(--primary); }
+
+        /* Mobile Bottom Nav Item (>= 44px touch target) */
+        .bnav-item {
+            flex: 1;
+            min-height: 56px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.22rem;
+            padding: 0.45rem 0.25rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            position: relative;
+        }
+        .bnav-item.active { color: var(--primary); }
+
+        /* Custom Smooth Checkbox */
+        .custom-check {
+            appearance: none;
+            width: 1.45rem;
+            height: 1.45rem;
+            border: 2px solid var(--border);
+            border-radius: 0.45rem;
+            background-color: var(--card);
+            cursor: pointer;
+            display: inline-grid;
+            place-content: center;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+        }
+        .custom-check:hover { border-color: var(--primary); }
+        .custom-check:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .custom-check:checked::before {
+            content: "";
+            width: 0.72rem;
+            height: 0.72rem;
+            background-color: var(--btn-primary-text);
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        /* Slide-Over Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: var(--overlay);
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            backdrop-filter: blur(2px);
+        }
+        .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+        .drawer-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--card);
+            border-left: 1px solid var(--border);
+            z-index: 51;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+        }
+        .drawer-panel.open { transform: translateX(0); }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: var(--overlay);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+        .modal-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1.15rem;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.open .modal-card { transform: scale(1); }
+
+        /* Procedure Completion Gold/Rose Shimmer */
+        @keyframes shimmerCelebrate {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.65); border-color: var(--accent); }
+            45% { box-shadow: 0 0 0 14px rgba(183, 110, 121, 0.08); border-color: var(--primary); }
+            100% { box-shadow: var(--shadow-sm); border-color: var(--border); }
+        }
+        .celebrate-shimmer { animation: shimmerCelebrate 1.15s ease-out; }
+
+        /* Toast Container */
+        #toastContainer {
+            position: fixed;
+            bottom: 5.25rem;
+            right: 1rem;
+            left: 1rem;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+            align-items: center;
+        }
+        @media (min-width: 900px) {
+            #toastContainer {
+                bottom: 1.5rem;
+                left: auto;
+                right: 1.5rem;
+                align-items: flex-end;
+            }
+        }
+        .toast {
+            pointer-events: auto;
+            background-color: var(--text-dark);
+            color: var(--bg);
+            padding: 0.78rem 1rem;
+            border-radius: 0.8rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            max-width: 440px;
+            width: 100%;
+            animation: slideUp 0.22s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Views */
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Data Table */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            padding: 0.85rem 1rem;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            background-color: var(--surface-tint);
+            border-bottom: 1px solid var(--border);
+            user-select: none;
+        }
+        .data-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover { background-color: var(--surface-tint); }
+
+        /* Hide scrollbars on horizontal pill rails */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     DESKTOP FIXED SIDEBAR (>= 900px)
+     ========================================================================== -->
+<aside class="desktop-sidebar p-4 justify-between">
+    <div class="flex flex-col min-h-0">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2 py-2.5 mb-3 border-b border-warm">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-card"
+                 style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <div class="font-bold text-base leading-tight truncate text-main">Gajer Practice</div>
+                <div class="text-xs text-muted truncate">Inventory & Procedures</div>
+            </div>
+        </div>
+
+        <!-- Live Clock + Sync Status Row -->
+        <div class="px-2.5 py-2.5 mb-4 rounded-xl bg-tint border border-warm flex flex-col gap-2">
+            <div class="text-xs text-muted font-medium" id="desktopClock"></div>
+            <div class="flex items-center justify-between gap-1.5">
+                <button class="sync-pill local flex-1 justify-center" id="desktopSyncPill" onclick="handleSyncPillClick()"></button>
+                <button class="btn-icon shrink-0" style="min-width: 32px; min-height: 32px; padding: 0.3rem;"
+                        onclick="manualRefresh()" title="Refresh from Google Sheet" aria-label="Refresh">
+                    <svg class="refresh-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="flex flex-col gap-1">
+            <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+                <span class="flex items-center gap-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    Dashboard
+                </span>
+            </button>
+            <button class="nav-item" data-view="inventory" onclick="switchView('inventory')">
+                <span class="flex items-center gap-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                    Inventory
+                </span>
+                <span id="badge-inv-desktop" class="hidden text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--danger-soft); color: var(--danger);">0</span>
+            </button>
+            <button class="nav-item" data-view="checklists" onclick="switchView('checklists')">
+                <span class="flex items-center gap-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Checklists
+                </span>
+                <span id="badge-chk-desktop" class="hidden text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--warning);">0</span>
+            </button>
+            <button class="nav-item" data-view="logsheet" onclick="switchView('logsheet')">
+                <span class="flex items-center gap-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Logsheet
+                </span>
+            </button>
+            <button class="nav-item" data-view="admin" onclick="switchView('admin')">
+                <span class="flex items-center gap-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Admin
+                </span>
+                <span id="adminLockIndicator" class="hidden text-xs text-muted" title="PIN Protected">🔒</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Sidebar Footer: Active Staff + Theme Toggle -->
+    <div class="pt-3 border-t border-warm flex flex-col gap-2">
+        <div class="px-2">
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1">Active Staff</label>
+            <select id="desktopActiveStaff" class="input-field" style="min-height: 34px; padding: 0.3rem 0.6rem; font-size: 0.82rem;" onchange="setActiveStaff(this.value)"></select>
+        </div>
+        <button onclick="toggleTheme()" class="nav-item">
+            <span class="flex items-center gap-3">
+                <span class="theme-icon"></span>
+                <span class="theme-label">Warm Espresso</span>
+            </span>
+        </button>
+    </div>
+</aside>
+
+<!-- ==========================================================================
+     MOBILE COMPACT STICKY TOP BAR (< 900px)
+     ========================================================================== -->
+<header class="mobile-topbar items-center justify-between gap-2 px-3.5 py-2.5">
+    <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+             style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+        <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate text-main">Gajer Practice</div>
+            <div class="text-[11px] text-muted truncate" id="mobileClock"></div>
+        </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+        <button class="sync-pill local" id="mobileSyncPill" onclick="handleSyncPillClick()"></button>
+        <button class="btn-icon" onclick="manualRefresh()" title="Refresh" aria-label="Refresh">
+            <svg class="refresh-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+        </button>
+        <button onclick="toggleTheme()" class="btn-icon" aria-label="Toggle Theme">
+            <span class="theme-icon"></span>
+        </button>
+    </div>
+</header>
+
+<!-- ==========================================================================
+     MAIN CONTENT AREA
+     ========================================================================== -->
+<main class="main-content">
+
+    <!-- Local Demo Mode Non-Blocking Banner -->
+    <div id="demoBanner" class="hidden mb-5 rounded-2xl px-4 py-3 border border-warm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+         style="background: var(--primary-soft);">
+        <div class="flex items-center gap-2.5 text-sm">
+            <span class="text-base">🧪</span>
+            <span class="text-main"><strong>Local Demo Mode</strong> — Changes save to this browser only. Connect your Google Sheet to sync across clinic devices.</span>
+        </div>
+        <button class="btn btn-primary shrink-0" style="min-height: 36px; padding: 0.4rem 0.85rem;" onclick="openConnectModal()">Connect Google Sheet</button>
+    </div>
+
+    <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="view-section active">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-main">Command Dashboard</h1>
+                <p class="text-sm text-muted" id="dashboardDateSubtitle"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button class="btn btn-secondary" onclick="openRestockModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                    Order List
+                </button>
+                <button class="btn btn-primary" onclick="openItemDrawer()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Supply
+                </button>
+            </div>
+        </div>
+
+        <!-- Live KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('inventory'); setInvFilter('all')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Total Supplies</div>
+                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiTotalItems">0</div>
+                <div class="text-xs text-muted mt-1">Tracked items</div>
+            </div>
+            <div id="kpiAlertCard" class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer transition" onclick="switchView('inventory'); setInvFilter('low')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Needs Attention</div>
+                <div class="text-2xl sm:text-3xl font-bold mt-1" id="kpiAlerts">0</div>
+                <div class="text-xs text-muted mt-1" id="kpiAlertsSub">Low &amp; empty stock</div>
+            </div>
+            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Pending Today</div>
+                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiPendingProcs">0</div>
+                <div class="text-xs text-muted mt-1" id="kpiPendingProcsSub">Procedures left</div>
+            </div>
+            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('logsheet'); setLogFilter('Audit')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Last Audit</div>
+                <div class="text-lg sm:text-xl font-bold text-main mt-1.5 truncate" id="kpiLastAuditDate">—</div>
+                <div class="text-xs text-muted mt-1 truncate" id="kpiLastAuditBy">Not logged yet</div>
+            </div>
+        </div>
+
+        <!-- Quick Inventory Audit Sign-Off Card -->
+        <div class="bg-card border border-warm rounded-2xl p-4 sm:p-5 mb-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4" style="border-left: 4px solid var(--accent);">
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Quick Inventory Audit Sign-Off</div>
+                <div class="text-sm text-main" id="dashLastAuditText">No inventory audit has been logged yet.</div>
+            </div>
+            <form onsubmit="submitInventoryAudit(event, 'dashAuditInitials')" class="flex flex-wrap items-center gap-2">
+                <div id="dashStaffChips" class="flex flex-wrap gap-1.5"></div>
+                <input type="text" id="dashAuditInitials" class="input-field" placeholder="Initials" required maxlength="6" style="width: 96px;">
+                <button type="submit" class="btn btn-primary">Log Audit</button>
+            </form>
+        </div>
+
+        <!-- Two-Column Command Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Needs Attention Low/Empty Stock Card -->
+            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-main flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
+                        Needs Attention
+                    </h2>
+                    <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="openRestockModal()">Restock Order List →</button>
+                </div>
+                <div id="dashAttentionList" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+
+            <!-- Today's Procedures Overview -->
+            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-main flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
+                        Today's Procedures
+                    </h2>
+                    <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="switchView('checklists')">Go to Checklists →</button>
+                </div>
+                <div id="dashProceduresList" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. INVENTORY VIEW ==================== -->
+    <section id="view-inventory" class="view-section">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-main">Inventory Management</h1>
+                <p class="text-sm text-muted">Adjust counts, monitor low stock, and generate restock orders.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button class="btn btn-primary" onclick="openItemDrawer()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Supply
+                </button>
+                <button class="btn btn-secondary" onclick="openRestockModal()">Order List</button>
+                <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCSVImport(event)">
+                <button class="btn btn-secondary" onclick="document.getElementById('csvFileInput').click()">Import CSV</button>
+                <button class="btn btn-secondary" onclick="exportInventoryCSV()">Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Search & Dynamic Filter Pills -->
+        <div class="flex flex-col gap-3 mb-5">
+            <div class="relative">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="invSearch" class="input-field" style="padding-left: 2.4rem;" placeholder="Search supplies by name, tag, or unit..." oninput="renderInventory()">
+            </div>
+            <div id="invFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Desktop Sortable Table -->
+        <div class="hidden md:block bg-card border border-warm rounded-2xl shadow-card overflow-hidden">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="cursor-pointer" onclick="sortTable('name')">Item Name <span id="sort-name"></span></th>
+                        <th class="cursor-pointer" onclick="sortTable('unit')">Unit <span id="sort-unit"></span></th>
+                        <th class="cursor-pointer" onclick="sortTable('tag')">Tag <span id="sort-tag"></span></th>
+                        <th class="cursor-pointer" onclick="sortTable('qty')">Current Stock <span id="sort-qty"></span></th>
+                        <th class="cursor-pointer" onclick="sortTable('status')">Status <span id="sort-status"></span></th>
+                        <th style="width: 112px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="inventoryMobileList" class="md:hidden flex flex-col gap-3"></div>
+    </section>
+
+    <!-- ==================== 3. CHECKLISTS VIEW ==================== -->
+    <section id="view-checklists" class="view-section">
+        <div class="mb-5">
+            <h1 class="text-2xl font-bold tracking-tight text-main">Operational Checklists</h1>
+            <p class="text-sm text-muted">Check off every task in a procedure card to unlock staff sign-off.</p>
+        </div>
+        <div id="proceduresContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== 4. LOGSHEET VIEW ==================== -->
+    <section id="view-logsheet" class="view-section">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-main">Activity Logsheet</h1>
+                <p class="text-sm text-muted">Complete audit trail of completed procedures, audits, and inventory adjustments.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="exportLogsCSV()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export Logs CSV
+            </button>
+        </div>
+
+        <!-- Search, Type Pills & Staff Dropdown -->
+        <div class="flex flex-col gap-3 mb-5">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="logSearch" class="input-field" style="padding-left: 2.4rem;" placeholder="Search logs by task, details, or initials..." oninput="renderLogs()">
+                </div>
+                <select id="logStaffFilter" class="input-field sm:w-44" onchange="renderLogs()">
+                    <option value="all">All Staff</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="logFilterPills">
+                <button class="pill active" data-logtype="all" onclick="setLogFilter('all')">All</button>
+                <button class="pill" data-logtype="Procedure" onclick="setLogFilter('Procedure')">Procedure</button>
+                <button class="pill" data-logtype="Audit" onclick="setLogFilter('Audit')">Audit</button>
+                <button class="pill" data-logtype="Inventory" onclick="setLogFilter('Inventory')">Inventory</button>
+            </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block bg-card border border-warm rounded-2xl shadow-card overflow-hidden">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 180px;">Date &amp; Time</th>
+                        <th style="width: 90px;">Initials</th>
+                        <th style="width: 120px;">Type</th>
+                        <th>Task</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Log Cards -->
+        <div id="logMobileList" class="md:hidden flex flex-col gap-2.5"></div>
+    </section>
+
+    <!-- ==================== 5. ADMIN VIEW ==================== -->
+    <section id="view-admin" class="view-section">
+        <!-- Optional Manager PIN Pad Overlay -->
+        <div id="adminPinOverlay" class="hidden max-w-sm mx-auto my-8 bg-card border border-warm rounded-2xl p-6 shadow-elevated text-center">
+            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--primary-soft); color: var(--primary);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-main">Admin Settings Locked</h2>
+            <p class="text-xs text-muted mb-5">Enter your 4-digit Manager PIN to continue.</p>
+            <div class="flex justify-center gap-3.5 mb-5" id="pinDots">
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
+            </div>
+            <div id="pinErrorMsg" class="text-xs font-semibold mb-3 hidden" style="color: var(--danger);">Incorrect PIN. Please try again.</div>
+            <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto">
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('1')">1</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('2')">2</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('3')">3</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('4')">4</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('5')">5</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('6')">6</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('7')">7</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('8')">8</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('9')">9</button>
+                <button class="btn btn-ghost py-3 text-xs" onclick="clearPinEntry()">Clear</button>
+                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('0')">0</button>
+                <button class="btn btn-ghost py-3 text-xs" onclick="backspacePin()">⌫</button>
+            </div>
+        </div>
+
+        <!-- Admin Controls Content -->
+        <div id="adminContent">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-main">Admin Settings</h1>
+                    <p class="text-sm text-muted">Manage Google Sheets cloud sync, staff roster, PIN lock, procedures, and backups.</p>
+                </div>
+                <button id="lockAdminBtn" class="hidden btn btn-secondary" onclick="lockAdmin()">🔒 Lock Admin</button>
+            </div>
+
+            <!-- 1. Google Sheets Cloud Sync Card -->
+            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card" style="border-left: 4px solid var(--primary);">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-main">Google Sheets Cloud Sync</h2>
+                        <p class="text-xs text-muted mt-0.5" id="adminSyncSummary"></p>
+                    </div>
+                    <span id="adminSyncBadge" class="sync-pill local self-start"></span>
+                </div>
+                <div class="p-3 rounded-xl bg-tint border border-warm text-xs font-mono text-muted mb-4 break-all" id="adminMaskedUrl">
+                    Not connected — running in Local Demo Mode
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="btn btn-primary" onclick="openConnectModal()">Edit Connection / Switch Mode</button>
+                    <button class="btn btn-secondary" id="adminTestConnBtn" onclick="testCloudConnection()">Test Connection</button>
+                    <button class="btn btn-secondary" id="adminForceSyncBtn" onclick="manualRefresh()">Force Sync Now</button>
+                </div>
+            </div>
+
+            <!-- 2. Staff Roster & Manager PIN Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                <!-- Staff Roster Manager -->
+                <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
+                    <h2 class="text-base font-bold text-main mb-1">Staff Roster</h2>
+                    <p class="text-xs text-muted mb-3">Initials added here appear as one-tap chips on audits and checklist sign-offs.</p>
+                    <form onsubmit="addStaffInitials(event)" class="flex gap-2 mb-4">
+                        <input type="text" id="newStaffInitials" class="input-field uppercase" placeholder="Initials (e.g. AG)" maxlength="6" required>
+                        <button type="submit" class="btn btn-primary shrink-0">+ Add</button>
+                    </form>
+                    <div id="adminStaffList" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Manager PIN Settings -->
+                <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
+                    <h2 class="text-base font-bold text-main mb-1">Manager PIN Lock</h2>
+                    <p class="text-xs text-muted mb-3" id="adminPinStatusText">No PIN set — Admin Settings are currently open.</p>
+                    <form onsubmit="saveAdminPin(event)" class="flex flex-wrap gap-2">
+                        <input type="password" id="adminPinInput" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="input-field flex-1" placeholder="Enter 4-digit PIN" required>
+                        <button type="submit" class="btn btn-primary">Save PIN</button>
+                        <button type="button" id="clearPinBtn" class="hidden btn btn-secondary" onclick="clearAdminPin()">Remove PIN</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 3. Manage Procedures -->
+            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card">
+                <h2 class="text-base font-bold text-main mb-3">Manage Procedure Cards</h2>
+                <form onsubmit="addProcedure(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+                    <input type="text" id="newProcedureName" class="input-field" placeholder="Procedure Name (e.g. Weekly Deep Clean)" required>
+                    <select id="newProcedureFreq" class="input-field">
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Monthly">Monthly</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">+ Add Procedure</button>
+                </form>
+                <div id="adminProceduresList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- 4. Manage Tasks -->
+            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-bold text-main">Manage Checklist Tasks</h2>
+                    <select id="adminTaskFilter" class="input-field sm:w-64" onchange="renderAdminUI()"></select>
+                </div>
+                <form onsubmit="addTask(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
+                    <select id="newTaskProcedureId" class="input-field sm:col-span-1" required></select>
+                    <input type="text" id="newTaskText" class="input-field sm:col-span-2" placeholder="New Task Description" required>
+                    <button type="submit" class="btn btn-primary">+ Add Task</button>
+                </form>
+                <div id="adminTasksList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- 5. Backup & Restore -->
+            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
+                <h2 class="text-base font-bold text-main mb-1">Backup &amp; Restore</h2>
+                <p class="text-xs text-muted mb-4">Download a full JSON snapshot of inventory, procedures, tasks, and logs, or restore from a previous backup.</p>
+                <div class="flex flex-wrap gap-2.5">
+                    <button class="btn btn-secondary" onclick="exportFullJSON()">📥 Download JSON Snapshot</button>
+                    <input type="file" id="jsonBackupInput" accept=".json" class="hidden" onchange="importFullJSON(event)">
+                    <button class="btn btn-secondary" onclick="document.getElementById('jsonBackupInput').click()">⬆️ Restore from JSON</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ==========================================================================
+     MOBILE STICKY BOTTOM NAVIGATION (< 900px)
+     ========================================================================== -->
+<nav class="mobile-bottomnav">
+    <button class="bnav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Home</span>
+    </button>
+    <button class="bnav-item" data-view="inventory" onclick="switchView('inventory')">
+        <span id="badge-inv-mobile" class="hidden absolute top-1.5 right-3.5 w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Inventory</span>
+    </button>
+    <button class="bnav-item" data-view="checklists" onclick="switchView('checklists')">
+        <span id="badge-chk-mobile" class="hidden absolute top-1.5 right-3.5 w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Checklists</span>
+    </button>
+    <button class="bnav-item" data-view="logsheet" onclick="switchView('logsheet')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Logs</span>
+    </button>
+    <button class="bnav-item" data-view="admin" onclick="switchView('admin')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Admin</span>
+    </button>
+</nav>
+
+<!-- ==========================================================================
+     MODAL: CONNECT TO CLINIC GOOGLE SHEET
+     ========================================================================== -->
+<div id="connectModal" class="modal-backdrop" onclick="if(event.target===this) closeConnectModal()">
+    <div class="modal-card" style="max-width: 470px;">
+        <div class="flex items-center justify-between p-5 border-b border-warm">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                     style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-main">Connect to Clinic Sheet</h2>
+                    <p class="text-xs text-muted">Sync live data with your Google Sheets backend</p>
+                </div>
+            </div>
+            <button class="btn-icon" onclick="closeConnectModal()" aria-label="Close">✕</button>
+        </div>
+        <form onsubmit="handleConnectSubmit(event)" class="p-5 flex flex-col gap-4">
+            <div id="presetUrlNotice" class="hidden p-3 rounded-xl text-xs font-medium border border-warm bg-tint text-main">
+                ✓ Clinic Web App URL is pre-configured. Enter your Clinic Access Code below to sign in.
+            </div>
+            <div id="connectUrlGroup">
+                <label class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Google Apps Script Web App URL</label>
+                <input type="url" id="connectUrlInput" class="input-field font-mono text-xs"
+                       placeholder="https://script.google.com/macros/s/.../exec">
+                <p class="text-[11px] text-muted mt-1">Paste the deployed Web App URL ending in <code>/exec</code>.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Clinic Access Code</label>
+                <div class="relative">
+                    <input type="password" id="connectCodeInput" class="input-field" style="padding-right: 4.2rem;"
+                           placeholder="Enter clinic access code" autocomplete="off" required>
+                    <button type="button" id="toggleCodeVisBtn"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold px-2 py-1 rounded text-muted hover:text-main"
+                            onclick="toggleConnectCodeVisibility()">Show</button>
+                </div>
+            </div>
+            <div id="connectErrorMsg" class="hidden p-3 rounded-xl text-xs font-semibold" style="background: var(--danger-soft); color: var(--danger);"></div>
+            <div class="flex flex-col gap-2 pt-1">
+                <button type="submit" id="connectSubmitBtn" class="btn btn-primary w-full">Connect &amp; Sync</button>
+                <button type="button" class="btn btn-secondary w-full" onclick="continueLocalDemo()">Continue in Local Demo Mode</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     SLIDE-OVER DRAWER: ADD / EDIT SUPPLY
+     ========================================================================== -->
+<div id="itemDrawerBackdrop" class="drawer-backdrop" onclick="closeItemDrawer()"></div>
+<div id="itemDrawerPanel" class="drawer-panel">
+    <div class="flex items-center justify-between p-5 border-b border-warm">
+        <h2 id="drawerTitle" class="text-lg font-bold text-main">Add Supply Item</h2>
+        <button class="btn-icon" onclick="closeItemDrawer()" aria-label="Close">✕</button>
+    </div>
+    <form id="itemDrawerForm" onsubmit="saveDrawerItem(event)" class="p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <input type="hidden" id="drawerItemId">
+        <div>
+            <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Item Name</label>
+            <input type="text" id="drawerName" class="input-field" placeholder="e.g. Alcohol Pads" required>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Unit</label>
+                <input type="text" id="drawerUnit" list="unitOptions" class="input-field" placeholder="e.g. Box" required>
+                <datalist id="unitOptions">
+                    <option value="Box"><option value="Pack"><option value="Ream">
+                    <option value="Bottle"><option value="Case"><option value="Roll"><option value="Each">
+                </datalist>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Tag / Category</label>
+                <input type="text" id="drawerTag" list="tagOptions" class="input-field" placeholder="e.g. Medical" required>
+                <datalist id="tagOptions">
+                    <option value="Medical"><option value="Office">
+                    <option value="Cleaning"><option value="Exam Room">
+                </datalist>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Current Stock</label>
+                <input type="number" id="drawerQty" class="input-field" min="0" required>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Alert Level</label>
+                <input type="number" id="drawerAlert" class="input-field" min="1" required>
+            </div>
+        </div>
+        <div class="mt-auto pt-4 border-t border-warm flex gap-2.5">
+            <button type="button" class="btn btn-secondary flex-1" onclick="closeItemDrawer()">Cancel</button>
+            <button type="submit" class="btn btn-primary flex-1">Save Supply</button>
+        </div>
+    </form>
+</div>
+
+<!-- ==========================================================================
+     MODAL: RESTOCK ORDER LIST
+     ========================================================================== -->
+<div id="restockModal" class="modal-backdrop" onclick="if(event.target===this) closeRestockModal()">
+    <div class="modal-card">
+        <div class="flex items-center justify-between p-5 border-b border-warm">
+            <div>
+                <h2 class="text-lg font-bold text-main">Restock Order List</h2>
+                <p class="text-xs text-muted">Supplies currently empty or at/below their alert threshold.</p>
+            </div>
+            <button class="btn-icon" onclick="closeRestockModal()" aria-label="Close">✕</button>
+        </div>
+        <div id="restockModalBody" class="p-5 overflow-y-auto flex-1"></div>
+        <div class="p-4 border-t border-warm flex flex-wrap justify-end gap-2">
+            <button class="btn btn-secondary" onclick="copyRestockList()">📋 Copy to Clipboard</button>
+            <button class="btn btn-primary" onclick="exportRestockCSV()">📥 Export Order CSV</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL: CUSTOM CONFIRMATION DIALOG (Replaces native confirm())
+     ========================================================================== -->
+<div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal(false)">
+    <div class="modal-card" style="max-width: 400px;">
+        <div class="p-5">
+            <h3 id="confirmTitle" class="text-base font-bold text-main mb-2">Confirm Action</h3>
+            <p id="confirmMessage" class="text-sm text-muted"></p>
+        </div>
+        <div class="px-5 py-3.5 border-t border-warm flex justify-end gap-2">
+            <button class="btn btn-secondary" onclick="closeConfirmModal(false)">Cancel</button>
+            <button id="confirmOkBtn" class="btn btn-danger" onclick="closeConfirmModal(true)">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST NOTIFICATIONS -->
+<div id="toastContainer"></div>
+
+<script>
+/* ============================================================================
+   PRESET CLINIC CONFIGURATION
+   ============================================================================
+   Optional: Paste your deployed Google Apps Script Web App URL (ending in /exec)
+   below before uploading index.html to GitHub Pages. When filled in, staff only
+   need to type the Clinic Access Code once per device.
+   ============================================================================ */
+const PRESET_CONFIG = {
+    scriptUrl: '', // Optional: paste your Apps Script /exec Web App URL here so staff never have to enter it
+    autoRefreshMs: 45000 // Background sync interval (45 seconds)
+};
+
+/* ============================================================================
+   STORAGE KEYS & STARTER DEMO DATA (Matches Original Clinic App)
+   ============================================================================ */
+const STORAGE_KEYS = {
+    cloudConfig: 'gajer_cloud_config',
+    localData: 'gajer_local_demo_state',
+    theme: 'gajer_theme',
+    activeStaff: 'gajer_active_staff'
+};
+
+function getStarterData() {
+    const now = new Date().toISOString();
+    return {
+        inventory: [
+            { id: '1', name: 'Alcohol Pads', unit: 'Box', tag: 'Medical', qty: 25, alertLevel: 10, updatedAt: now },
+            { id: '2', name: '3ml Syringes', unit: 'Box', tag: 'Medical', qty: 150, alertLevel: 50, updatedAt: now },
+            { id: '3', name: 'Printer Paper', unit: 'Ream', tag: 'Office', qty: 2, alertLevel: 1, updatedAt: now },
+            { id: '4', name: 'Exam Gloves - Medium', unit: 'Box', tag: 'Medical', qty: 12, alertLevel: 5, updatedAt: now }
+        ],
+        procedures: [
+            { id: 'proc_1', name: 'Daily Closing Procedure (Admin)', frequency: 'Daily' },
+            { id: 'proc_2', name: 'Daily Closing Procedure (Medical)', frequency: 'Daily' }
+        ],
+        tasks: [
+            { id: 't1', procedureId: 'proc_1', text: 'Sanitize waiting room surfaces', done: false },
+            { id: 't2', procedureId: 'proc_1', text: 'Vacuum carpet', done: false },
+            { id: 't3', procedureId: 'proc_1', text: 'Manage garbage/recycling overflow', done: false },
+            { id: 't4', procedureId: 'proc_1', text: 'Secure money drawer', done: false },
+            { id: 't5', procedureId: 'proc_2', text: 'Sanitize patient room surfaces', done: false },
+            { id: 't6', procedureId: 'proc_2', text: 'Stock patient gowns', done: false },
+            { id: 't7', procedureId: 'proc_2', text: 'Set/restock examination paper on patient beds', done: false },
+            { id: 't8', procedureId: 'proc_2', text: 'Discard/replace SHARP containers', done: false },
+            { id: 't9', procedureId: 'proc_2', text: 'Sanitize Scale', done: false },
+            { id: 't10', procedureId: 'proc_2', text: 'Take inventory of refrigerated meds', done: false }
+        ],
+        logs: [],
+        config: {
+            staffRoster: ['AG', 'JD', 'KM'],
+            adminPin: ''
+        }
+    };
+}
+
+/* ============================================================================
+   APPLICATION STATE & SYNC ENGINE STATE
+   ============================================================================ */
+let cloudConfig = {
+    mode: 'local', // 'cloud' | 'local'
+    scriptUrl: PRESET_CONFIG.scriptUrl || '',
+    accessCode: ''
+};
+
+let state = getStarterData();
+
+let syncStatus = {
+    state: 'local', // 'synced' | 'syncing' | 'error' | 'local'
+    inFlight: 0,
+    lastSyncedAt: null,
+    lastError: ''
+};
+
+let currentView = 'dashboard';
+let invFilter = 'all';
+let logFilter = 'all';
+let sortCol = 'name';
+let sortAsc = true;
+let editProcId = null;
+let editTaskId = null;
+let adminUnlocked = false;
+let pinBuffer = '';
+let confirmResolver = null;
+let activeStaff = localStorage.getItem(STORAGE_KEYS.activeStaff) || '';
+
+// Debounced per-item quantity write buffers
+const qtyDebounceTimers = {};
+const qtyBurstOrigin = {};
+const qtyPendingTargets = {};
+let autoRefreshTimer = null;
+
+/* ============================================================================
+   SAFE HTML & ATTRIBUTE ESCAPING
+   ============================================================================ */
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function normalizeServerData(raw) {
+    const fallback = getStarterData();
+    const cfg = (raw && raw.config && typeof raw.config === 'object') ? raw.config : {};
+    let roster = cfg.staffRoster;
+    if (typeof roster === 'string') {
+        try { roster = JSON.parse(roster); } catch { roster = []; }
+    }
+    if (!Array.isArray(roster)) roster = ['AG', 'JD', 'KM'];
+    roster = roster.map(r => (typeof r === 'object' && r !== null ? String(r.initials || '') : String(r))).filter(Boolean);
+
+    const inventory = Array.isArray(raw?.inventory) ? raw.inventory.map(i => ({
+        id: String(i.id),
+        name: String(i.name || ''),
+        unit: String(i.unit || ''),
+        tag: String(i.tag || ''),
+        qty: Math.max(0, Number(i.qty) || 0),
+        alertLevel: Math.max(1, Number(i.alertLevel) || 1),
+        updatedAt: i.updatedAt ? String(i.updatedAt) : ''
+    })) : fallback.inventory;
+
+    // Preserve any locally uncommitted debounced quantity taps
+    inventory.forEach(item => {
+        if (qtyPendingTargets[item.id] !== undefined) {
+            item.qty = qtyPendingTargets[item.id];
+        }
+    });
+
+    const procedures = Array.isArray(raw?.procedures) ? raw.procedures.map(p => ({
+        id: String(p.id),
+        name: String(p.name || ''),
+        frequency: String(p.frequency || 'Daily')
+    })) : fallback.procedures;
+
+    const tasks = Array.isArray(raw?.tasks) ? raw.tasks.map(t => ({
+        id: String(t.id),
+        procedureId: String(t.procedureId || ''),
+        text: String(t.text || ''),
+        done: t.done === true || String(t.done).toUpperCase() === 'TRUE'
+    })) : fallback.tasks;
+
+    const logs = Array.isArray(raw?.logs) ? raw.logs.map(l => ({
+        id: String(l.id || Date.now()),
+        timestamp: String(l.timestamp || new Date().toISOString()),
+        initials: String(l.initials || ''),
+        type: String(l.type || inferLogType(l)),
+        task: String(l.task || ''),
+        details: String(l.details || '')
+    })) : [];
+
+    return {
+        inventory,
+        procedures,
+        tasks,
+        logs,
+        config: {
+            staffRoster: roster,
+            adminPin: cfg.adminPin ? String(cfg.adminPin) : ''
+        }
+    };
+}
+
+function inferLogType(log) {
+    if (log.type) return log.type;
+    if (log.task === 'Inventory Audit') return 'Audit';
+    if (String(log.task || '').toLowerCase().includes('stock')) return 'Inventory';
+    return 'Procedure';
+}
+
+/* ============================================================================
+   GOOGLE APPS SCRIPT CLOUD BRIDGE (CORS-SAFE) & LOCAL DEMO PERSISTENCE
+   ============================================================================ */
+function saveCloudConfig() {
+    localStorage.setItem(STORAGE_KEYS.cloudConfig, JSON.stringify(cloudConfig));
+}
+
+function saveLocalDemoState() {
+    localStorage.setItem(STORAGE_KEYS.localData, JSON.stringify(state));
+}
+
+function loadLocalDemoState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEYS.localData);
+        if (saved) return normalizeServerData(JSON.parse(saved));
+    } catch (_) {}
+    return getStarterData();
+}
+
+async function cloudGet(action, urlOverride = null, codeOverride = null) {
+    const url = (urlOverride ?? cloudConfig.scriptUrl ?? '').trim();
+    const code = (codeOverride ?? cloudConfig.accessCode ?? '').trim();
+    const res = await fetch(`${url}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(code)}`, {
+        method: 'GET',
+        redirect: 'follow'
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} from Google Apps Script`);
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch {
+        throw new Error('Unexpected response. Verify Web App URL ends in /exec and access is set to "Anyone".');
+    }
+    if (!json.ok) throw new Error(json.error || 'Clinic backend rejected the request.');
+    return json;
+}
+
+async function cloudPost(action, params = {}) {
+    if (cloudConfig.mode !== 'cloud') {
+        saveLocalDemoState();
+        return null;
+    }
+    setSyncInFlight(+1);
+    try {
+        // CRITICAL CORS RULE: text/plain;charset=utf-8 prevents preflight OPTIONS failure on Apps Script
+        const res = await fetch(cloudConfig.scriptUrl.trim(), {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                code: cloudConfig.accessCode.trim(),
+                action,
+                ...params
+            })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch {
+            throw new Error('Invalid JSON response from Google Sheet backend.');
+        }
+        if (!json.ok) throw new Error(json.error || 'Sync failed');
+
+        if (json.data) {
+            state = normalizeServerData(json.data);
+            saveLocalDemoState(); // Cache locally as offline snapshot
+        }
+        syncStatus.lastSyncedAt = new Date();
+        syncStatus.lastError = '';
+        setSyncInFlight(-1, true);
+        renderAll();
+        return json;
+    } catch (err) {
+        syncStatus.lastError = err.message || 'Network error';
+        setSyncInFlight(-1, false);
+        showToast(`Sync error: ${syncStatus.lastError}`, () => cloudPost(action, params), 'Retry');
+        return null;
+    }
+}
+
+function setSyncInFlight(delta, success = true) {
+    syncStatus.inFlight = Math.max(0, syncStatus.inFlight + delta);
+    if (cloudConfig.mode !== 'cloud') {
+        syncStatus.state = 'local';
+    } else if (syncStatus.inFlight > 0) {
+        syncStatus.state = 'syncing';
+    } else if (!success || syncStatus.lastError) {
+        syncStatus.state = 'error';
+    } else {
+        syncStatus.state = 'synced';
+    }
+    renderSyncIndicators();
+}
+
+async function syncFromCloud({ silent = false } = {}) {
+    if (cloudConfig.mode !== 'cloud' || !cloudConfig.scriptUrl || !cloudConfig.accessCode) return;
+    setSyncInFlight(+1);
+    try {
+        const json = await cloudGet('loadAll');
+        if (json.data) {
+            state = normalizeServerData(json.data);
+            saveLocalDemoState();
+        }
+        syncStatus.lastSyncedAt = new Date();
+        syncStatus.lastError = '';
+        setSyncInFlight(-1, true);
+        renderAll();
+        if (!silent) showToast('Synced with Google Sheet');
+    } catch (err) {
+        syncStatus.lastError = err.message || 'Could not reach Google Sheet';
+        setSyncInFlight(-1, false);
+        if (!silent) showToast(`Sync failed: ${syncStatus.lastError}`, () => syncFromCloud({ silent: false }), 'Retry');
+    }
+}
+
+function startAutoRefresh() {
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    autoRefreshTimer = setInterval(() => {
+        if (cloudConfig.mode !== 'cloud') return;
+        if (document.visibilityState !== 'visible') return;
+        if (syncStatus.inFlight > 0) return;
+        if (Object.keys(qtyDebounceTimers).length > 0) return;
+        if (isAnyOverlayOrInputActive()) return;
+        syncFromCloud({ silent: true });
+    }, PRESET_CONFIG.autoRefreshMs || 45000);
+}
+
+function isAnyOverlayOrInputActive() {
+    if (document.querySelector('.modal-backdrop.open, .drawer-panel.open')) return true;
+    const tag = document.activeElement?.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function manualRefresh() {
+    document.querySelectorAll('.refresh-svg').forEach(el => {
+        el.classList.add('spin');
+        setTimeout(() => el.classList.remove('spin'), 850);
+    });
+    if (cloudConfig.mode === 'cloud') {
+        syncFromCloud({ silent: false });
+    } else {
+        renderAll();
+        showToast('Local Demo Mode active — connect Google Sheet for live sync');
+    }
+}
+
+function handleSyncPillClick() {
+    if (syncStatus.state === 'error') {
+        syncFromCloud({ silent: false });
+    } else {
+        openConnectModal();
+    }
+}
+
+function renderSyncIndicators() {
+    const pills = [
+        document.getElementById('desktopSyncPill'),
+        document.getElementById('mobileSyncPill'),
+        document.getElementById('adminSyncBadge')
+    ].filter(Boolean);
+
+    let cls = 'local';
+    let html = `<span class="w-2 h-2 rounded-full" style="background: var(--primary);"></span><span>Local Demo</span>`;
+
+    if (cloudConfig.mode === 'cloud') {
+        if (syncStatus.state === 'syncing') {
+            cls = 'syncing';
+            html = `<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Syncing...</span>`;
+        } else if (syncStatus.state === 'error') {
+            cls = 'error';
+            html = `<span class="w-2 h-2 rounded-full" style="background: var(--danger);"></span><span>Sync Error — Retry</span>`;
+        } else {
+            cls = 'synced';
+            html = `<span class="w-2 h-2 rounded-full" style="background: var(--success);"></span><span>Synced</span>`;
+        }
+    }
+
+    pills.forEach(p => {
+        p.className = `sync-pill ${cls}` + (p.id === 'desktopSyncPill' ? ' flex-1 justify-center' : '');
+        p.innerHTML = html;
+    });
+
+    document.getElementById('demoBanner').classList.toggle('hidden', cloudConfig.mode === 'cloud');
+}
+
+/* ============================================================================
+   INITIALIZATION
+   ============================================================================ */
+async function init() {
+    // Load Theme
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
+    applyTheme(savedTheme);
+
+    // Load Cloud Connection Config
+    let hadSavedConfig = false;
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.cloudConfig);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            cloudConfig = {
+                mode: parsed.mode === 'cloud' ? 'cloud' : 'local',
+                scriptUrl: parsed.scriptUrl || PRESET_CONFIG.scriptUrl || '',
+                accessCode: parsed.accessCode || ''
+            };
+            hadSavedConfig = true;
+        }
+    } catch (_) {}
+
+    // Always load local cache/starter first so UI paints instantaneously
+    state = loadLocalDemoState();
+    updateClock();
+    setInterval(updateClock, 30000);
+    renderSyncIndicators();
+    renderAll();
+    startAutoRefresh();
+
+    // Determine initial connection behavior
+    if (cloudConfig.mode === 'cloud' && cloudConfig.scriptUrl && cloudConfig.accessCode) {
+        await syncFromCloud({ silent: true });
+    } else if (PRESET_CONFIG.scriptUrl && !cloudConfig.accessCode) {
+        openConnectModal();
+    } else if (!hadSavedConfig) {
+        openConnectModal();
+    }
+}
+
+function renderAll() {
+    renderSyncIndicators();
+    updateNavBadges();
+    renderActiveStaffSelectors();
+    renderDashboard();
+    renderInventory();
+    renderChecklists();
+    renderLogs();
+    renderAdminUI();
+}
+
+/* ============================================================================
+   CONNECT TO CLINIC SHEET MODAL
+   ============================================================================ */
+function openConnectModal() {
+    const urlInput = document.getElementById('connectUrlInput');
+    const codeInput = document.getElementById('connectCodeInput');
+    const urlGroup = document.getElementById('connectUrlGroup');
+    const presetNotice = document.getElementById('presetUrlNotice');
+    const errBox = document.getElementById('connectErrorMsg');
+
+    errBox.classList.add('hidden');
+    const effectiveUrl = PRESET_CONFIG.scriptUrl || cloudConfig.scriptUrl || '';
+    urlInput.value = effectiveUrl;
+    codeInput.value = cloudConfig.accessCode || '';
+    codeInput.type = 'password';
+    document.getElementById('toggleCodeVisBtn').textContent = 'Show';
+
+    if (PRESET_CONFIG.scriptUrl && !cloudConfig.accessCode) {
+        urlGroup.classList.add('hidden');
+        presetNotice.classList.remove('hidden');
+    } else {
+        urlGroup.classList.remove('hidden');
+        presetNotice.classList.add('hidden');
+    }
+
+    document.getElementById('connectModal').classList.add('open');
+}
+
+function closeConnectModal() {
+    document.getElementById('connectModal').classList.remove('open');
+}
+
+function toggleConnectCodeVisibility() {
+    const inp = document.getElementById('connectCodeInput');
+    const btn = document.getElementById('toggleCodeVisBtn');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+}
+
+async function handleConnectSubmit(e) {
+    e.preventDefault();
+    const url = (PRESET_CONFIG.scriptUrl || document.getElementById('connectUrlInput').value || '').trim();
+    const code = document.getElementById('connectCodeInput').value.trim();
+    const errBox = document.getElementById('connectErrorMsg');
+    const submitBtn = document.getElementById('connectSubmitBtn');
+
+    errBox.classList.add('hidden');
+    if (!url || !url.startsWith('https://')) {
+        errBox.textContent = 'Please enter a valid Google Apps Script Web App URL starting with https://';
+        errBox.classList.remove('hidden');
+        return;
+    }
+    if (!code) {
+        errBox.textContent = 'Please enter your Clinic Access Code.';
+        errBox.classList.remove('hidden');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Connecting...';
+    try {
+        const json = await cloudGet('loadAll', url, code);
+        cloudConfig = { mode: 'cloud', scriptUrl: url, accessCode: code };
+        saveCloudConfig();
+        if (json.data) {
+            state = normalizeServerData(json.data);
+            saveLocalDemoState();
+        }
+        syncStatus.lastSyncedAt = new Date();
+        syncStatus.lastError = '';
+        syncStatus.state = 'synced';
+        closeConnectModal();
+        renderAll();
+        showToast('✓ Connected to Gajer Clinic Google Sheet');
+    } catch (err) {
+        errBox.textContent = err.message || 'Could not connect. Check the URL and Access Code.';
+        errBox.classList.remove('hidden');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Connect & Sync';
+    }
+}
+
+function continueLocalDemo() {
+    cloudConfig.mode = 'local';
+    saveCloudConfig();
+    syncStatus.state = 'local';
+    syncStatus.lastError = '';
+    state = loadLocalDemoState();
+    saveLocalDemoState();
+    closeConnectModal();
+    renderAll();
+    showToast('Running in Local Demo Mode');
+}
+
+async function testCloudConnection() {
+    if (cloudConfig.mode !== 'cloud' || !cloudConfig.scriptUrl) {
+        openConnectModal();
+        return;
+    }
+    try {
+        await cloudGet('ping');
+        showToast('✓ Connection verified — Google Sheet is reachable');
+    } catch (err) {
+        showToast(`Connection test failed: ${err.message}`);
+    }
+}
+
+/* ============================================================================
+   THEME, CLOCK, ACTIVE STAFF & NAVIGATION
+   ============================================================================ */
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(STORAGE_KEYS.theme, theme);
+    const isDark = theme === 'dark';
+    const sunSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+    const moonSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    document.querySelectorAll('.theme-icon').forEach(el => el.innerHTML = isDark ? sunSvg : moonSvg);
+    document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Rose Gold Light' : 'Warm Espresso');
+}
+
+function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+}
+
+function updateClock() {
+    const now = new Date();
+    const shortStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+                     ' • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const longDate = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('desktopClock').textContent = shortStr;
+    document.getElementById('mobileClock').textContent = shortStr;
+    document.getElementById('dashboardDateSubtitle').textContent = longDate;
+}
+
+function setActiveStaff(initials) {
+    activeStaff = initials;
+    localStorage.setItem(STORAGE_KEYS.activeStaff, activeStaff);
+}
+
+function renderActiveStaffSelectors() {
+    const sel = document.getElementById('desktopActiveStaff');
+    if (!sel) return;
+    const roster = state.config.staffRoster || [];
+    sel.innerHTML = `<option value="">Unselected (STAFF)</option>` +
+        roster.map(ini => `<option value="${escapeHtml(ini)}" ${activeStaff === ini ? 'selected' : ''}>${escapeHtml(ini)}</option>`).join('');
+}
+
+function switchView(viewId) {
+    currentView = viewId;
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+    });
+    if (viewId === 'admin') checkAdminLockState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function isLoggedToday(procName) {
+    const today = new Date().toDateString();
+    return state.logs.some(l => l.task === procName && new Date(l.timestamp).toDateString() === today);
+}
+
+function updateNavBadges() {
+    const alertCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
+    const pendingProcs = state.procedures.filter(p => !isLoggedToday(p.name)).length;
+
+    const invDesk = document.getElementById('badge-inv-desktop');
+    invDesk.textContent = alertCount;
+    invDesk.classList.toggle('hidden', alertCount === 0);
+    document.getElementById('badge-inv-mobile').classList.toggle('hidden', alertCount === 0);
+
+    const chkDesk = document.getElementById('badge-chk-desktop');
+    chkDesk.textContent = pendingProcs;
+    chkDesk.classList.toggle('hidden', pendingProcs === 0);
+    document.getElementById('badge-chk-mobile').classList.toggle('hidden', pendingProcs === 0);
+
+    document.getElementById('adminLockIndicator').classList.toggle('hidden', !state.config.adminPin);
+}
+
+/* ============================================================================
+   TOAST NOTIFICATIONS & CUSTOM CONFIRMATION MODAL
+   ============================================================================ */
+function showToast(message, actionFn = null, actionLabel = 'Undo') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+    if (actionFn) {
+        const btn = document.createElement('button');
+        btn.textContent = actionLabel;
+        btn.className = 'px-3 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0';
+        btn.style.background = 'var(--primary)';
+        btn.style.color = 'var(--btn-primary-text)';
+        btn.onclick = () => {
+            actionFn();
+            toast.remove();
+        };
+        toast.appendChild(btn);
+    }
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+}
+
+function showConfirm(title, message, okLabel = 'Delete') {
+    return new Promise(resolve => {
+        confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel;
+        document.getElementById('confirmModal').classList.add('open');
+    });
+}
+
+function closeConfirmModal(result) {
+    document.getElementById('confirmModal').classList.remove('open');
+    if (confirmResolver) {
+        confirmResolver(result);
+        confirmResolver = null;
+    }
+}
+
+/* ============================================================================
+   1. DASHBOARD VIEW
+   ============================================================================ */
+function renderDashboard() {
+    const alertItems = state.inventory.filter(i => i.qty <= i.alertLevel);
+    const emptyCount = alertItems.filter(i => i.qty === 0).length;
+    const pendingProcs = state.procedures.filter(p => !isLoggedToday(p.name)).length;
+
+    const auditLogs = state.logs
+        .filter(l => inferLogType(l) === 'Audit' || l.task === 'Inventory Audit')
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    // KPI Cards
+    document.getElementById('kpiTotalItems').textContent = state.inventory.length;
+    const kpiAlerts = document.getElementById('kpiAlerts');
+    const kpiAlertCard = document.getElementById('kpiAlertCard');
+    kpiAlerts.textContent = alertItems.length;
+    document.getElementById('kpiAlertsSub').textContent = emptyCount > 0 ? `${emptyCount} empty • ${alertItems.length - emptyCount} low` : 'Low & empty stock';
+    if (alertItems.length > 0) {
+        kpiAlerts.style.color = 'var(--danger)';
+        kpiAlertCard.style.borderColor = 'var(--danger)';
+    } else {
+        kpiAlerts.style.color = 'var(--success)';
+        kpiAlertCard.style.borderColor = 'var(--border)';
+    }
+
+    document.getElementById('kpiPendingProcs').textContent = pendingProcs;
+    document.getElementById('kpiPendingProcsSub').textContent = `${state.procedures.length - pendingProcs} of ${state.procedures.length} logged today`;
+
+    if (auditLogs.length > 0) {
+        const d = new Date(auditLogs[0].timestamp);
+        const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('kpiLastAuditDate').textContent = dateStr;
+        document.getElementById('kpiLastAuditBy').textContent = `${timeStr} by ${auditLogs[0].initials}`;
+        document.getElementById('dashLastAuditText').innerHTML =
+            `Last inventory audit completed on <strong>${d.toLocaleDateString()} at ${timeStr}</strong> by <strong>${escapeHtml(auditLogs[0].initials)}</strong>.`;
+    } else {
+        document.getElementById('kpiLastAuditDate').textContent = 'None';
+        document.getElementById('kpiLastAuditBy').textContent = 'Not logged yet';
+        document.getElementById('dashLastAuditText').textContent = 'No inventory audit has been logged yet.';
+    }
+
+    // Staff Roster Quick Chips for Audit
+    const roster = state.config.staffRoster || [];
+    document.getElementById('dashStaffChips').innerHTML = roster.map(ini => `
+        <button type="button" class="pill" style="min-height: 32px; padding: 0.25rem 0.65rem; font-size: 0.75rem;"
+                data-ini="${escapeHtml(ini)}" onclick="fillInitialsInput('dashAuditInitials', this.dataset.ini)">
+            ${escapeHtml(ini)}
+        </button>
+    `).join('');
+
+    // Needs Attention Card
+    const attList = document.getElementById('dashAttentionList');
+    if (alertItems.length === 0) {
+        attList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">✓ All clinic supplies are adequately stocked.</div>`;
+    } else {
+        attList.innerHTML = alertItems.map(item => {
+            const isEmpty = item.qty === 0;
+            return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warm bg-tint">
+                <div class="min-w-0">
+                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(item.name)}</div>
+                    <div class="text-xs font-medium mt-0.5" style="color: ${isEmpty ? 'var(--danger)' : 'var(--warning)'};">
+                        ${isEmpty ? '🚨 Empty' : `⚠️ Low • ${item.qty} ${escapeHtml(item.unit)} left (Alert ≤ ${item.alertLevel})`}
+                    </div>
+                </div>
+                <button class="btn btn-primary shrink-0" style="min-height: 36px; padding: 0.38rem 0.8rem; font-size: 0.8rem;"
+                        data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, 1)">+1 Restock</button>
+            </div>`;
+        }).join('');
+    }
+
+    // Today's Procedures Overview
+    const procList = document.getElementById('dashProceduresList');
+    if (state.procedures.length === 0) {
+        procList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">No procedures configured yet.</div>`;
+    } else {
+        procList.innerHTML = state.procedures.map(proc => {
+            const pTasks = state.tasks.filter(t => String(t.procedureId) === String(proc.id));
+            const doneCount = pTasks.filter(t => t.done).length;
+            const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
+            const loggedToday = isLoggedToday(proc.name);
+            const lastLog = [...state.logs]
+                .filter(l => l.task === proc.name)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+            const lastStr = lastLog
+                ? `${new Date(lastLog.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })} ${new Date(lastLog.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${escapeHtml(lastLog.initials)})`
+                : 'Not logged yet';
+
+            return `
+            <div class="p-3.5 rounded-xl border border-warm bg-tint cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="font-semibold text-sm text-main truncate">${escapeHtml(proc.name)}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0"
+                          style="background: ${loggedToday ? 'var(--success-soft)' : 'var(--accent-soft)'}; color: ${loggedToday ? 'var(--success)' : 'var(--warning)'};">
+                        ${loggedToday ? '✓ Done Today' : escapeHtml(proc.frequency || 'Daily')}
+                    </span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden mb-2" style="background: var(--border);">
+                    <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${pct === 100 ? 'var(--success)' : 'var(--primary)'};"></div>
+                </div>
+                <div class="flex justify-between text-xs text-muted gap-2">
+                    <span>${doneCount} / ${pTasks.length} tasks checked</span>
+                    <span class="truncate">Last: ${lastStr}</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+}
+
+function fillInitialsInput(inputId, initials) {
+    const el = document.getElementById(inputId);
+    if (el) {
+        el.value = initials;
+        setActiveStaff(initials);
+        renderActiveStaffSelectors();
+    }
+}
+
+function submitInventoryAudit(e, inputId) {
+    e.preventDefault();
+    const input = document.getElementById(inputId);
+    const initials = input.value.trim().toUpperCase();
+    if (!initials) { input.focus(); return; }
+
+    setActiveStaff(initials);
+    const lowCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
+    const logEntry = {
+        id: String(Date.now()),
+        timestamp: new Date().toISOString(),
+        initials,
+        type: 'Audit',
+        task: 'Inventory Audit',
+        details: `${state.inventory.length} items verified (${lowCount} low/empty)`
+    };
+
+    state.logs.unshift(logEntry);
+    input.value = '';
+    renderAll();
+    showToast(`✓ Inventory Audit signed off by ${initials}`);
+    cloudPost('appendLog', { logEntry });
+}
+
+/* ============================================================================
+   2. INVENTORY MANAGEMENT (OPTIMISTIC UI + 900MS DEBOUNCED SYNC)
+   ============================================================================ */
+function setInvFilter(filter) {
+    invFilter = filter;
+    renderInventory();
+}
+
+function sortTable(col) {
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    renderInventory();
+}
+
+function renderInventory() {
+    // Dynamic status & tag pills
+    const tags = [...new Set(state.inventory.map(i => i.tag).filter(Boolean))].sort();
+    const pills = [
+        { id: 'all', label: 'All' },
+        { id: 'low', label: 'Low Stock' },
+        { id: 'empty', label: 'Empty' },
+        ...tags.map(t => ({ id: 'tag:' + t, label: t }))
+    ];
+    document.getElementById('invFilterPills').innerHTML = pills.map(p => `
+        <button class="pill ${invFilter === p.id ? 'active' : ''}" data-filter="${escapeHtml(p.id)}" onclick="setInvFilter(this.dataset.filter)">
+            ${escapeHtml(p.label)}
+        </button>
+    `).join('');
+
+    const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
+    const filtered = state.inventory.filter(item => {
+        if (invFilter === 'low' && !(item.qty <= item.alertLevel)) return false;
+        if (invFilter === 'empty' && item.qty !== 0) return false;
+        if (invFilter.startsWith('tag:') && item.tag !== invFilter.slice(4)) return false;
+        if (q && !`${item.name} ${item.tag} ${item.unit}`.toLowerCase().includes(q)) return false;
+        return true;
+    });
+
+    ['name', 'unit', 'tag', 'qty', 'status'].forEach(c => {
+        const el = document.getElementById(`sort-${c}`);
+        if (el) el.textContent = c === sortCol ? (sortAsc ? ' ▲' : ' ▼') : '';
+    });
+
+    filtered.sort((a, b) => {
+        let va = a[sortCol], vb = b[sortCol];
+        if (sortCol === 'status') {
+            va = a.qty === 0 ? 0 : (a.qty <= a.alertLevel ? 1 : 2);
+            vb = b.qty === 0 ? 0 : (b.qty <= b.alertLevel ? 1 : 2);
+        }
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        return va < vb ? (sortAsc ? -1 : 1) : (va > vb ? (sortAsc ? 1 : -1) : 0);
+    });
+
+    const tbody = document.getElementById('inventoryTableBody');
+    const mob = document.getElementById('inventoryMobileList');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-9 text-muted">No supplies match your filter.</td></tr>`;
+        mob.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-6 text-center text-sm text-muted">No supplies match your filter.</div>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(item => {
+        const badge = item.qty === 0
+            ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--danger-soft); color: var(--danger);">🚨 Empty</span>`
+            : (item.qty <= item.alertLevel
+                ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--warning-soft); color: var(--warning);">⚠️ Low (≤ ${item.alertLevel})</span>`
+                : `<span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--success-soft); color: var(--success);">✓ Adequate</span>`);
+        return `
+        <tr>
+            <td class="font-semibold text-main">${escapeHtml(item.name)}</td>
+            <td><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-tint border border-warm">${escapeHtml(item.unit || 'N/A')}</span></td>
+            <td><span class="text-xs font-medium px-2.5 py-1 rounded-md" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(item.tag || 'N/A')}</span></td>
+            <td>
+                <div class="flex items-center gap-2">
+                    <button class="btn-icon font-bold text-base" data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, -1)" aria-label="Decrease">−</button>
+                    <span class="w-10 text-center font-bold text-main">${item.qty}</span>
+                    <button class="btn-icon font-bold text-base" data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, 1)" aria-label="Increase">+</button>
+                </div>
+            </td>
+            <td>${badge}</td>
+            <td>
+                <div class="flex items-center gap-1.5">
+                    <button class="btn-icon" data-id="${escapeHtml(item.id)}" onclick="openItemDrawer(this.dataset.id)" title="Edit">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="btn-icon" style="color: var(--danger);" data-id="${escapeHtml(item.id)}" onclick="deleteItem(this.dataset.id)" title="Delete">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    mob.innerHTML = filtered.map(item => {
+        const sColor = item.qty === 0 ? 'var(--danger)' : (item.qty <= item.alertLevel ? 'var(--warning)' : 'var(--success)');
+        const sBg = item.qty === 0 ? 'var(--danger-soft)' : (item.qty <= item.alertLevel ? 'var(--warning-soft)' : 'var(--success-soft)');
+        const sLabel = item.qty === 0 ? 'Empty' : (item.qty <= item.alertLevel ? `Low (≤ ${item.alertLevel})` : 'Adequate');
+        return `
+        <div class="bg-card border border-warm rounded-2xl p-4 shadow-card">
+            <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                    <div class="font-bold text-main text-base truncate">${escapeHtml(item.name)}</div>
+                    <div class="flex flex-wrap gap-1.5 mt-1">
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-tint border border-warm">${escapeHtml(item.unit)}</span>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(item.tag)}</span>
+                    </div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background: ${sBg}; color: ${sColor};">${sLabel}</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-warm">
+                <div class="flex items-center gap-2.5">
+                    <button class="btn-icon w-11 h-11 text-xl font-bold" data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, -1)" aria-label="Decrease">−</button>
+                    <span class="min-w-[2.5rem] text-center font-bold text-lg text-main">${item.qty}</span>
+                    <button class="btn-icon w-11 h-11 text-xl font-bold" data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, 1)" aria-label="Increase">+</button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-secondary" style="min-height: 44px; padding: 0.45rem 0.85rem;" data-id="${escapeHtml(item.id)}" onclick="openItemDrawer(this.dataset.id)">Edit</button>
+                    <button class="btn-icon w-11 h-11" style="color: var(--danger);" data-id="${escapeHtml(item.id)}" onclick="deleteItem(this.dataset.id)" aria-label="Delete">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function adjustItemQty(id, delta) {
+    const item = state.inventory.find(i => String(i.id) === String(id));
+    if (!item) return;
+
+    const key = String(item.id);
+    if (qtyBurstOrigin[key] === undefined) {
+        qtyBurstOrigin[key] = item.qty;
+    }
+
+    const nextQty = Math.max(0, item.qty + delta);
+    if (nextQty === item.qty) return;
+
+    item.qty = nextQty;
+    item.updatedAt = new Date().toISOString();
+    qtyPendingTargets[key] = nextQty;
+
+    // Immediate Optimistic UI update
+    renderAll();
+
+    // Debounce cloud write by 900ms per item
+    clearTimeout(qtyDebounceTimers[key]);
+    qtyDebounceTimers[key] = setTimeout(() => {
+        const startQty = qtyBurstOrigin[key];
+        const finalQty = item.qty;
+        delete qtyDebounceTimers[key];
+        delete qtyBurstOrigin[key];
+        delete qtyPendingTargets[key];
+
+        const net = finalQty - startQty;
+        if (net === 0) return;
+
+        const sign = net > 0 ? `+${net}` : `${net}`;
+        const logEntry = {
+            id: String(Date.now()),
+            timestamp: new Date().toISOString(),
+            initials: activeStaff || 'STAFF',
+            type: 'Inventory',
+            task: `${item.name} (${sign} ${item.unit || 'units'})`,
+            details: `Stock adjusted from ${startQty} to ${finalQty} ${item.unit || ''}`.trim()
+        };
+
+        state.logs.unshift(logEntry);
+        renderAll();
+
+        showToast(`${item.name}: ${startQty} → ${finalQty} ${item.unit}`, () => {
+            item.qty = startQty;
+            renderAll();
+            const revertLog = {
+                id: String(Date.now()),
+                timestamp: new Date().toISOString(),
+                initials: activeStaff || 'STAFF',
+                type: 'Inventory',
+                task: `Undo: ${item.name} → ${startQty} ${item.unit}`,
+                details: `Reverted from ${finalQty} to ${startQty}`
+            };
+            state.logs.unshift(revertLog);
+            cloudPost('adjustQty', { id: item.id, qty: startQty, logEntry: revertLog });
+            if (cloudConfig.mode !== 'cloud') saveLocalDemoState();
+            renderAll();
+        }, 'Undo');
+
+        cloudPost('adjustQty', { id: item.id, qty: finalQty, logEntry });
+    }, 900);
+}
+
+function openItemDrawer(id = null) {
+    document.getElementById('itemDrawerForm').reset();
+    if (id !== null) {
+        const item = state.inventory.find(i => String(i.id) === String(id));
+        if (!item) return;
+        document.getElementById('drawerTitle').textContent = 'Edit Supply Item';
+        document.getElementById('drawerItemId').value = item.id;
+        document.getElementById('drawerName').value = item.name;
+        document.getElementById('drawerUnit').value = item.unit || '';
+        document.getElementById('drawerTag').value = item.tag || '';
+        document.getElementById('drawerQty').value = item.qty;
+        document.getElementById('drawerAlert').value = item.alertLevel;
+    } else {
+        document.getElementById('drawerTitle').textContent = 'Add Supply Item';
+        document.getElementById('drawerItemId').value = '';
+        document.getElementById('drawerQty').value = 1;
+        document.getElementById('drawerAlert').value = 5;
+    }
+    document.getElementById('itemDrawerBackdrop').classList.add('open');
+    document.getElementById('itemDrawerPanel').classList.add('open');
+}
+
+function closeItemDrawer() {
+    document.getElementById('itemDrawerBackdrop').classList.remove('open');
+    document.getElementById('itemDrawerPanel').classList.remove('open');
+}
+
+function saveDrawerItem(e) {
+    e.preventDefault();
+    const idVal = document.getElementById('drawerItemId').value;
+    const item = {
+        id: idVal ? String(idVal) : String(Date.now()),
+        name: document.getElementById('drawerName').value.trim(),
+        unit: document.getElementById('drawerUnit').value.trim(),
+        tag: document.getElementById('drawerTag').value.trim(),
+        qty: Math.max(0, parseInt(document.getElementById('drawerQty').value, 10) || 0),
+        alertLevel: Math.max(1, parseInt(document.getElementById('drawerAlert').value, 10) || 1),
+        updatedAt: new Date().toISOString()
+    };
+    if (!item.name) return;
+
+    const existingIdx = state.inventory.findIndex(i => String(i.id) === item.id);
+    if (existingIdx !== -1) {
+        state.inventory[existingIdx] = item;
+        showToast(`Updated "${item.name}"`);
+    } else {
+        state.inventory.push(item);
+        showToast(`Added "${item.name}"`);
+    }
+
+    closeItemDrawer();
+    renderAll();
+    cloudPost('upsertInventoryItem', { item });
+}
+
+function deleteItem(id) {
+    const idx = state.inventory.findIndex(i => String(i.id) === String(id));
+    if (idx === -1) return;
+    const removed = { ...state.inventory[idx] };
+
+    state.inventory.splice(idx, 1);
+    renderAll();
+    cloudPost('deleteInventoryItem', { id: removed.id });
+
+    showToast(`Deleted "${removed.name}"`, () => {
+        state.inventory.splice(idx, 0, removed);
+        renderAll();
+        cloudPost('upsertInventoryItem', { item: removed });
+    }, 'Undo');
+}
+
+/* ============================================================================
+   RESTOCK ORDER LIST MODAL
+   ============================================================================ */
+function openRestockModal() {
+    const lowItems = state.inventory.filter(i => i.qty <= i.alertLevel);
+    const body = document.getElementById('restockModalBody');
+    if (lowItems.length === 0) {
+        body.innerHTML = `<div class="text-center py-8 text-sm text-muted">✓ All supplies are above alert thresholds!</div>`;
+    } else {
+        body.innerHTML = `<div class="flex flex-col gap-2.5">` + lowItems.map(i => {
+            const suggested = Math.max(1, (i.alertLevel * 2) - i.qty);
+            return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-tint border border-warm">
+                <div class="min-w-0">
+                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(i.name)}</div>
+                    <div class="text-xs text-muted mt-0.5">Stock: <strong>${i.qty}</strong> ${escapeHtml(i.unit)} • Alert: ${i.alertLevel} • ${escapeHtml(i.tag)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--primary-soft); color: var(--primary);">Order ${suggested} ${escapeHtml(i.unit)}</span>
+                </div>
+            </div>`;
+        }).join('') + `</div>`;
+    }
+    document.getElementById('restockModal').classList.add('open');
+}
+
+function closeRestockModal() {
+    document.getElementById('restockModal').classList.remove('open');
+}
+
+function copyRestockList() {
+    const lowItems = state.inventory.filter(i => i.qty <= i.alertLevel);
+    if (!lowItems.length) { showToast('Nothing to copy — stock is healthy'); return; }
+    const text = `Gajer Practice Restock Order (${new Date().toLocaleDateString()}):\n` +
+        lowItems.map(i => `- ${i.name} [${i.tag}]: ${i.qty} ${i.unit} left → Suggest ordering ${Math.max(1, (i.alertLevel * 2) - i.qty)} ${i.unit}`).join('\n');
+
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    showToast('Restock order list copied to clipboard');
+}
+
+function exportRestockCSV() {
+    const lowItems = state.inventory.filter(i => i.qty <= i.alertLevel);
+    if (!lowItems.length) { showToast('No low stock items to export'); return; }
+    let csv = 'Item Name,Unit,Tag,Current Stock,Alert Level,Suggested Order Qty\n';
+    lowItems.forEach(i => {
+        const sug = Math.max(1, (i.alertLevel * 2) - i.qty);
+        csv += `"${i.name.replace(/"/g, '""')}","${(i.unit || '').replace(/"/g, '""')}","${(i.tag || '').replace(/"/g, '""')}",${i.qty},${i.alertLevel},${sug}\n`;
+    });
+    downloadCSV(csv, `Gajer_Restock_Order_${new Date().toISOString().split('T')[0]}.csv`);
+}
+
+/* ============================================================================
+   3. OPERATIONAL CHECKLISTS
+   ============================================================================ */
+function renderChecklists() {
+    const container = document.getElementById('proceduresContainer');
+    if (state.procedures.length === 0) {
+        container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No procedure cards yet. Add one in Admin Settings.</div>`;
+        return;
+    }
+
+    const roster = state.config.staffRoster || [];
+    container.innerHTML = state.procedures.map(proc => {
+        const pTasks = state.tasks.filter(t => String(t.procedureId) === String(proc.id));
+        const doneCount = pTasks.filter(t => t.done).length;
+        const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
+        const allDone = pTasks.length > 0 && doneCount === pTasks.length;
+
+        const lastLog = [...state.logs]
+            .filter(l => l.task === proc.name)
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+        const lastLogHtml = lastLog
+            ? `Last logged: <strong>${new Date(lastLog.timestamp).toLocaleDateString()} ${new Date(lastLog.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong> by <strong>${escapeHtml(lastLog.initials)}</strong>`
+            : 'Not logged yet';
+
+        const tasksHtml = pTasks.length === 0
+            ? `<p class="text-sm text-muted italic py-3">No tasks assigned yet. Add tasks in Admin Settings.</p>`
+            : pTasks.map(t => `
+                <li class="flex items-start gap-3 py-3 border-b border-warm last:border-b-0">
+                    <input type="checkbox" id="chk_${escapeHtml(t.id)}" class="custom-check mt-0.5"
+                           ${t.done ? 'checked' : ''} data-id="${escapeHtml(t.id)}" onchange="toggleTask(this.dataset.id)">
+                    <label for="chk_${escapeHtml(t.id)}" class="text-sm leading-snug cursor-pointer flex-1 select-none ${t.done ? 'line-through text-muted' : 'text-main'}">${escapeHtml(t.text)}</label>
+                </li>
+            `).join('');
+
+        const chipsHtml = allDone ? roster.map(ini => `
+            <button type="button" class="pill" style="min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.72rem;"
+                    data-target="initials_${escapeHtml(proc.id)}" data-ini="${escapeHtml(ini)}"
+                    onclick="fillInitialsInput(this.dataset.target, this.dataset.ini)">
+                ${escapeHtml(ini)}
+            </button>
+        `).join('') : '';
+
+        return `
+        <div id="card_${escapeHtml(proc.id)}" class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col justify-between" style="border-top: 4px solid var(--accent);">
+            <div>
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                    <h3 class="text-base font-bold text-main">${escapeHtml(proc.name)}</h3>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--warning);">${escapeHtml(proc.frequency || 'Daily')}</span>
+                </div>
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background: var(--surface-tint);">
+                        <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${allDone ? 'var(--success)' : 'var(--primary)'};"></div>
+                    </div>
+                    <span class="text-xs font-bold text-muted shrink-0">${doneCount} / ${pTasks.length} completed</span>
+                </div>
+                <ul class="list-none p-0 m-0">${tasksHtml}</ul>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-dashed border-warm flex flex-col gap-3">
+                <div class="text-xs text-muted">${lastLogHtml}</div>
+                <form data-procid="${escapeHtml(proc.id)}" onsubmit="completeProcedure(event, this.dataset.procid)" class="flex flex-wrap items-center gap-2">
+                    ${chipsHtml ? `<div class="flex flex-wrap gap-1 w-full sm:w-auto">${chipsHtml}</div>` : ''}
+                    <input type="text" id="initials_${escapeHtml(proc.id)}" class="input-field uppercase" placeholder="Initials" required maxlength="6"
+                           style="width: 96px;" ${allDone ? '' : 'disabled'}>
+                    <button type="submit" class="btn btn-primary ml-auto" ${allDone ? '' : 'disabled'}>Sign Off &amp; Log</button>
+                </form>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleTask(id) {
+    const task = state.tasks.find(t => String(t.id) === String(id));
+    if (!task) return;
+    task.done = !task.done;
+    renderAll();
+    cloudPost('toggleTask', { id: task.id, done: task.done });
+}
+
+function completeProcedure(e, procId) {
+    e.preventDefault();
+    const proc = state.procedures.find(p => String(p.id) === String(procId));
+    const pTasks = state.tasks.filter(t => String(t.procedureId) === String(procId));
+    if (!proc || pTasks.length === 0 || !pTasks.every(t => t.done)) return;
+
+    const input = document.getElementById(`initials_${procId}`);
+    const initials = input.value.trim().toUpperCase();
+    if (!initials) { input.focus(); return; }
+
+    setActiveStaff(initials);
+    const logEntry = {
+        id: String(Date.now()),
+        timestamp: new Date().toISOString(),
+        initials,
+        type: 'Procedure',
+        task: proc.name,
+        details: `Completed all ${pTasks.length} tasks (${proc.frequency || 'Daily'})`
+    };
+
+    state.logs.unshift(logEntry);
+    pTasks.forEach(t => t.done = false);
+    renderAll();
+
+    const card = document.getElementById(`card_${procId}`);
+    if (card) {
+        card.classList.add('celebrate-shimmer');
+        setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
+    }
+    showToast(`✓ Signed off "${proc.name}" (${initials})`);
+    cloudPost('completeProcedure', { procedureId: proc.id, logEntry });
+}
+
+/* ============================================================================
+   4. LOGSHEET VIEW
+   ============================================================================ */
+function setLogFilter(type) {
+    logFilter = type;
+    document.querySelectorAll('#logFilterPills .pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.logtype === type);
+    });
+    renderLogs();
+}
+
+function renderLogs() {
+    // Populate staff filter dropdown cleanly
+    const staffSel = document.getElementById('logStaffFilter');
+    const prevStaff = staffSel.value || 'all';
+    const staffSet = [...new Set([...(state.config.staffRoster || []), ...state.logs.map(l => l.initials).filter(Boolean)])].sort();
+    staffSel.innerHTML = `<option value="all">All Staff</option>` +
+        staffSet.map(ini => `<option value="${escapeHtml(ini)}">${escapeHtml(ini)}</option>`).join('');
+    staffSel.value = staffSet.includes(prevStaff) ? prevStaff : 'all';
+
+    const q = (document.getElementById('logSearch')?.value || '').trim().toLowerCase();
+    const selectedStaff = staffSel.value;
+
+    const sorted = [...state.logs]
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .filter(log => {
+            const type = inferLogType(log);
+            if (logFilter !== 'all' && type !== logFilter) return false;
+            if (selectedStaff !== 'all' && log.initials !== selectedStaff) return false;
+            if (q && !`${log.initials} ${log.task} ${log.details} ${type}`.toLowerCase().includes(q)) return false;
+            return true;
+        });
+
+    const typeStyle = {
+        Procedure: { bg: 'var(--success-soft)', color: 'var(--success)' },
+        Audit: { bg: 'var(--accent-soft)', color: 'var(--warning)' },
+        Inventory: { bg: 'var(--primary-soft)', color: 'var(--primary)' },
+        General: { bg: 'var(--surface-tint)', color: 'var(--text-muted)' }
+    };
+
+    const tbody = document.getElementById('logTableBody');
+    const mob = document.getElementById('logMobileList');
+
+    if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-9 text-muted">No matching log entries.</td></tr>`;
+        mob.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-6 text-center text-sm text-muted">No matching log entries.</div>`;
+        return;
+    }
+
+    tbody.innerHTML = sorted.map(log => {
+        const d = new Date(log.timestamp);
+        const dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const type = inferLogType(log);
+        const st = typeStyle[type] || typeStyle.General;
+        return `
+        <tr>
+            <td class="text-xs text-muted font-medium whitespace-nowrap">${dateStr}</td>
+            <td><span class="text-xs font-bold px-2 py-0.5 rounded bg-tint border border-warm text-main">${escapeHtml(log.initials)}</span></td>
+            <td><span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: ${st.bg}; color: ${st.color};">${escapeHtml(type)}</span></td>
+            <td class="text-sm font-medium text-main">${escapeHtml(log.task)}</td>
+            <td class="text-xs text-muted">${escapeHtml(log.details || '—')}</td>
+        </tr>`;
+    }).join('');
+
+    mob.innerHTML = sorted.map(log => {
+        const d = new Date(log.timestamp);
+        const dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const type = inferLogType(log);
+        const st = typeStyle[type] || typeStyle.General;
+        return `
+        <div class="bg-card border border-warm rounded-xl p-3.5 shadow-card">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: ${st.bg}; color: ${st.color};">${escapeHtml(type)}</span>
+                <span class="text-[11px] text-muted">${dateStr}</span>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold text-main">${escapeHtml(log.task)}</div>
+                    ${log.details ? `<div class="text-xs text-muted mt-0.5">${escapeHtml(log.details)}</div>` : ''}
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-tint border border-warm shrink-0">${escapeHtml(log.initials)}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ============================================================================
+   5. ADMIN SETTINGS & OPTIONAL MANAGER PIN LOCK
+   ============================================================================ */
+function checkAdminLockState() {
+    const hasPin = Boolean(state.config.adminPin && String(state.config.adminPin).length === 4);
+    const locked = hasPin && !adminUnlocked;
+    document.getElementById('adminPinOverlay').classList.toggle('hidden', !locked);
+    document.getElementById('adminContent').classList.toggle('hidden', locked);
+    document.getElementById('lockAdminBtn').classList.toggle('hidden', !hasPin);
+    if (locked) clearPinEntry();
+}
+
+function enterPinDigit(digit) {
+    if (pinBuffer.length >= 4) return;
+    pinBuffer += digit;
+    updatePinDots();
+    document.getElementById('pinErrorMsg').classList.add('hidden');
+    if (pinBuffer.length === 4) {
+        if (pinBuffer === String(state.config.adminPin)) {
+            adminUnlocked = true;
+            checkAdminLockState();
+        } else {
+            document.getElementById('pinErrorMsg').classList.remove('hidden');
+            setTimeout(clearPinEntry, 450);
+        }
+    }
+}
+
+function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+function clearPinEntry() { pinBuffer = ''; updatePinDots(); }
+function updatePinDots() {
+    document.querySelectorAll('#pinDots span').forEach((dot, idx) => {
+        dot.style.background = idx < pinBuffer.length ? 'var(--primary)' : 'transparent';
+        dot.style.borderColor = idx < pinBuffer.length ? 'var(--primary)' : 'var(--border)';
+    });
+}
+function lockAdmin() { adminUnlocked = false; checkAdminLockState(); }
+
+function maskUrl(url) {
+    if (!url) return 'Not configured — running in Local Demo Mode';
+    if (url.length <= 44) return url;
+    return url.slice(0, 34) + '••••••••••' + url.slice(-10);
+}
+
+function renderAdminUI() {
+    // Cloud Sync Status Card
+    const isCloud = cloudConfig.mode === 'cloud';
+    const lastSyncLabel = syncStatus.lastSyncedAt
+        ? `Last synced at ${syncStatus.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+        : (isCloud ? 'Connected to Google Sheets' : 'Local browser storage only');
+    document.getElementById('adminSyncSummary').textContent = lastSyncLabel;
+    document.getElementById('adminMaskedUrl').textContent = isCloud ? maskUrl(cloudConfig.scriptUrl) : 'Not connected — running in Local Demo Mode';
+    document.getElementById('adminTestConnBtn').disabled = !isCloud;
+    document.getElementById('adminForceSyncBtn').disabled = !isCloud;
+
+    // PIN Status
+    const hasPin = Boolean(state.config.adminPin);
+    document.getElementById('adminPinStatusText').textContent = hasPin
+        ? '4-digit Manager PIN is active. Enter a new 4-digit PIN to change it, or remove it.'
+        : 'No PIN set — Admin Settings are currently open to all staff.';
+    document.getElementById('clearPinBtn').classList.toggle('hidden', !hasPin);
+    document.getElementById('lockAdminBtn').classList.toggle('hidden', !hasPin);
+
+    // Staff Roster
+    const roster = state.config.staffRoster || [];
+    document.getElementById('adminStaffList').innerHTML = roster.length
+        ? roster.map(ini => `
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tint border border-warm text-sm">
+                <span class="font-bold" style="color: var(--primary);">${escapeHtml(ini)}</span>
+                <button class="text-muted hover:text-[var(--danger)] font-bold leading-none" data-ini="${escapeHtml(ini)}" onclick="removeStaffInitials(this.dataset.ini)" aria-label="Remove">×</button>
+            </div>
+        `).join('')
+        : `<span class="text-xs text-muted">No staff initials configured yet.</span>`;
+
+    // Procedures List
+    document.getElementById('adminProceduresList').innerHTML = state.procedures.map(p => {
+        if (editProcId === p.id) {
+            return `
+            <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-tint border border-warm">
+                <input type="text" id="editProcName_${escapeHtml(p.id)}" class="input-field flex-1" value="${escapeHtml(p.name)}">
+                <select id="editProcFreq_${escapeHtml(p.id)}" class="input-field" style="width: 125px;">
+                    ${['Daily', 'Weekly', 'Monthly'].map(f => `<option value="${f}" ${p.frequency === f ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+                <button class="btn btn-primary" data-id="${escapeHtml(p.id)}" onclick="saveProcedureEdit(this.dataset.id)">Save</button>
+                <button class="btn btn-secondary" onclick="editProcId=null;renderAdminUI()">Cancel</button>
+            </div>`;
+        }
+        return `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-tint border border-warm">
+            <div class="min-w-0">
+                <span class="font-semibold text-sm text-main">${escapeHtml(p.name)}</span>
+                <span class="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--warning);">${escapeHtml(p.frequency || 'Daily')}</span>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+                <button class="btn btn-secondary" style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.78rem;" data-id="${escapeHtml(p.id)}" onclick="editProcId=this.dataset.id;renderAdminUI()">Edit</button>
+                <button class="btn btn-danger" style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.78rem;" data-id="${escapeHtml(p.id)}" onclick="deleteProcedure(this.dataset.id)">Delete</button>
+            </div>
+        </div>`;
+    }).join('') || `<div class="text-sm text-muted py-2">No procedures yet.</div>`;
+
+    // Task Dropdowns & List
+    const procOpts = state.procedures.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+    document.getElementById('newTaskProcedureId').innerHTML = procOpts || `<option disabled selected>No procedures</option>`;
+
+    const filterSel = document.getElementById('adminTaskFilter');
+    const prevFilter = filterSel.value || 'all';
+    filterSel.innerHTML = `<option value="all">All Procedures</option>` + procOpts;
+    filterSel.value = (prevFilter === 'all' || state.procedures.some(p => p.id === prevFilter)) ? prevFilter : 'all';
+
+    const visibleTasks = state.tasks.filter(t => filterSel.value === 'all' || String(t.procedureId) === String(filterSel.value));
+    document.getElementById('adminTasksList').innerHTML = visibleTasks.map(t => {
+        const proc = state.procedures.find(p => String(p.id) === String(t.procedureId));
+        if (editTaskId === t.id) {
+            return `
+            <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-tint border border-warm">
+                <select id="editTaskProc_${escapeHtml(t.id)}" class="input-field sm:w-56">
+                    ${state.procedures.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === String(t.procedureId) ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+                <input type="text" id="editTaskText_${escapeHtml(t.id)}" class="input-field flex-1" value="${escapeHtml(t.text)}">
+                <button class="btn btn-primary" data-id="${escapeHtml(t.id)}" onclick="saveTaskEdit(this.dataset.id)">Save</button>
+                <button class="btn btn-secondary" onclick="editTaskId=null;renderAdminUI()">Cancel</button>
+            </div>`;
+        }
+        return `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-tint border border-warm">
+            <div class="min-w-0">
+                <div class="text-sm text-main">${escapeHtml(t.text)}</div>
+                <div class="text-xs text-muted">${escapeHtml(proc ? proc.name : 'Unassigned')}</div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+                <button class="btn btn-secondary" style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.78rem;" data-id="${escapeHtml(t.id)}" onclick="editTaskId=this.dataset.id;renderAdminUI()">Edit</button>
+                <button class="btn btn-danger" style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.78rem;" data-id="${escapeHtml(t.id)}" onclick="deleteTask(this.dataset.id)">Delete</button>
+            </div>
+        </div>`;
+    }).join('') || `<div class="text-sm text-muted py-2">No tasks in this category.</div>`;
+}
+
+function addStaffInitials(e) {
+    e.preventDefault();
+    const input = document.getElementById('newStaffInitials');
+    const ini = input.value.trim().toUpperCase();
+    if (!ini) return;
+    const roster = state.config.staffRoster || [];
+    if (roster.includes(ini)) { showToast(`"${ini}" is already in the roster`); return; }
+    roster.push(ini);
+    state.config.staffRoster = roster;
+    input.value = '';
+    renderAll();
+    showToast(`Added "${ini}" to staff roster`);
+    cloudPost('updateConfig', { key: 'staffRoster', value: roster });
+}
+
+function removeStaffInitials(ini) {
+    state.config.staffRoster = (state.config.staffRoster || []).filter(x => x !== ini);
+    renderAll();
+    cloudPost('updateConfig', { key: 'staffRoster', value: state.config.staffRoster });
+}
+
+function saveAdminPin(e) {
+    e.preventDefault();
+    const val = document.getElementById('adminPinInput').value.trim();
+    if (!/^\d{4}$/.test(val)) { showToast('Manager PIN must be exactly 4 digits'); return; }
+    state.config.adminPin = val;
+    adminUnlocked = true;
+    e.target.reset();
+    renderAll();
+    showToast('Manager PIN saved');
+    cloudPost('updateConfig', { key: 'adminPin', value: val });
+}
+
+async function clearAdminPin() {
+    const ok = await showConfirm('Remove Manager PIN?', 'Admin Settings will become accessible without entering a PIN.', 'Remove PIN');
+    if (!ok) return;
+    state.config.adminPin = '';
+    adminUnlocked = true;
+    renderAll();
+    showToast('Manager PIN removed');
+    cloudPost('updateConfig', { key: 'adminPin', value: '' });
+}
+
+function addProcedure(e) {
+    e.preventDefault();
+    const name = document.getElementById('newProcedureName').value.trim();
+    const frequency = document.getElementById('newProcedureFreq').value;
+    if (!name) return;
+    const procedure = { id: 'proc_' + Date.now(), name, frequency };
+    state.procedures.push(procedure);
+    e.target.reset();
+    renderAll();
+    showToast(`Added "${name}"`);
+    cloudPost('upsertProcedure', { procedure });
+}
+
+function saveProcedureEdit(id) {
+    const proc = state.procedures.find(p => String(p.id) === String(id));
+    if (!proc) return;
+    const newName = document.getElementById(`editProcName_${id}`).value.trim();
+    const newFreq = document.getElementById(`editProcFreq_${id}`).value;
+    if (newName) proc.name = newName;
+    proc.frequency = newFreq;
+    editProcId = null;
+    renderAll();
+    cloudPost('upsertProcedure', { procedure: proc });
+}
+
+async function deleteProcedure(id) {
+    const proc = state.procedures.find(p => String(p.id) === String(id));
+    if (!proc) return;
+    const ok = await showConfirm('Delete Procedure Card?', `Remove "${proc.name}" and all tasks inside it?`, 'Delete');
+    if (!ok) return;
+    state.procedures = state.procedures.filter(p => String(p.id) !== String(id));
+    state.tasks = state.tasks.filter(t => String(t.procedureId) !== String(id));
+    renderAll();
+    showToast(`Deleted "${proc.name}"`);
+    cloudPost('deleteProcedure', { id });
+}
+
+function addTask(e) {
+    e.preventDefault();
+    const procedureId = document.getElementById('newTaskProcedureId').value;
+    const text = document.getElementById('newTaskText').value.trim();
+    if (!procedureId || !text) return;
+    const task = { id: 'task_' + Date.now(), procedureId, text, done: false };
+    state.tasks.push(task);
+    e.target.reset();
+    renderAll();
+    showToast('Task added');
+    cloudPost('upsertTask', { task });
+}
+
+function saveTaskEdit(id) {
+    const task = state.tasks.find(t => String(t.id) === String(id));
+    if (!task) return;
+    const text = document.getElementById(`editTaskText_${id}`).value.trim();
+    const procedureId = document.getElementById(`editTaskProc_${id}`).value;
+    if (text) task.text = text;
+    if (procedureId) task.procedureId = procedureId;
+    editTaskId = null;
+    renderAll();
+    cloudPost('upsertTask', { task });
+}
+
+function deleteTask(id) {
+    const idx = state.tasks.findIndex(t => String(t.id) === String(id));
+    if (idx === -1) return;
+    const removed = { ...state.tasks[idx] };
+    state.tasks.splice(idx, 1);
+    renderAll();
+    cloudPost('deleteTask', { id: removed.id });
+
+    showToast('Task deleted', () => {
+        state.tasks.splice(idx, 0, removed);
+        renderAll();
+        cloudPost('upsertTask', { task: removed });
+    }, 'Undo');
+}
+
+/* ============================================================================
+   CSV & JSON IMPORT / EXPORT (v1-Compatible)
+   ============================================================================ */
+function downloadCSV(csv, filename) {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function exportInventoryCSV() {
+    let csv = 'Item Name,Unit,Tag,Current Unopened Stock,Alert Level,Status\n';
+    state.inventory.forEach(item => {
+        const status = item.qty === 0 ? 'Empty' : (item.qty <= item.alertLevel ? 'Low Stock' : 'Adequate');
+        csv += `"${item.name.replace(/"/g, '""')}","${(item.unit || '').replace(/"/g, '""')}","${(item.tag || '').replace(/"/g, '""')}",${item.qty},${item.alertLevel},"${status}"\n`;
+    });
+    downloadCSV(csv, `Gajer_Inventory_Export_${new Date().toISOString().split('T')[0]}.csv`);
+}
+
+function exportLogsCSV() {
+    let csv = 'Date & Time,Initials,Type,Task Completed,Details\n';
+    [...state.logs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).forEach(log => {
+        const d = new Date(log.timestamp);
+        const dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        csv += `"${dateStr}","${(log.initials || '').replace(/"/g, '""')}","${inferLogType(log)}","${(log.task || '').replace(/"/g, '""')}","${(log.details || '').replace(/"/g, '""')}"\n`;
+    });
+    downloadCSV(csv, `Gajer_Logsheet_Export_${new Date().toISOString().split('T')[0]}.csv`);
+}
+
+function parseCSVRow(str) {
+    const result = [];
+    let current = '', inQuotes = false;
+    for (let i = 0; i < str.length; i++) {
+        const c = str[i];
+        if (c === '"') inQuotes = !inQuotes;
+        else if (c === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+        else current += c;
+    }
+    result.push(current.trim());
+    return result.map(v => (v.startsWith('"') && v.endsWith('"')) ? v.slice(1, -1).replace(/""/g, '"') : v);
+}
+
+function handleCSVImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const rows = e.target.result.split(/\r?\n/).filter(r => r.trim() !== '');
+        if (rows.length < 2) { showToast('CSV file is empty or missing rows'); return; }
+
+        const headers = parseCSVRow(rows[0]).map(h => h.toLowerCase());
+        const nameIdx = headers.findIndex(h => h.includes('name'));
+        const unitIdx = headers.findIndex(h => h === 'unit');
+        const tagIdx = headers.findIndex(h => h === 'tag' || h.includes('category'));
+        const qtyIdx = headers.findIndex(h => h.includes('stock') || h.includes('qty') || h.includes('quantity'));
+        const alertIdx = headers.findIndex(h => h.includes('alert'));
+
+        if (nameIdx === -1 || qtyIdx === -1) {
+            showToast("CSV must include 'Item Name' and 'Current Unopened Stock' (or Qty) columns");
+            return;
+        }
+
+        const batchItems = [];
+        let added = 0, updated = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+            const row = parseCSVRow(rows[i]);
+            if (!row[nameIdx]) continue;
+            const name = row[nameIdx];
+            const unit = unitIdx !== -1 ? row[unitIdx] : 'Each';
+            const tag = tagIdx !== -1 ? row[tagIdx] : 'General';
+            const qty = Math.max(0, parseInt(row[qtyIdx], 10) || 0);
+            const alertLevel = alertIdx !== -1 ? Math.max(1, parseInt(row[alertIdx], 10) || 1) : 1;
+
+            const existing = state.inventory.find(it => it.name.toLowerCase() === name.toLowerCase());
+            if (existing) {
+                Object.assign(existing, { unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() });
+                batchItems.push({ ...existing });
+                updated++;
+            } else {
+                const newItem = { id: String(Date.now() + i), name, unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() };
+                state.inventory.push(newItem);
+                batchItems.push(newItem);
+                added++;
+            }
+        }
+
+        renderAll();
+        showToast(`CSV Imported: ${added} added, ${updated} updated`);
+        cloudPost('bulkImportInventory', { items: batchItems });
+        event.target.value = '';
+    };
+    reader.readAsText(file);
+}
+
+function exportFullJSON() {
+    const snapshot = {
+        exportedAt: new Date().toISOString(),
+        inventory: state.inventory,
+        procedures: state.procedures,
+        tasks: state.tasks,
+        logs: state.logs
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Gajer_Backup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Full JSON snapshot downloaded');
+}
+
+function importFullJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async e => {
+        try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed.inventory) || !Array.isArray(parsed.procedures)) {
+                showToast('Invalid JSON backup format');
+                return;
+            }
+            const ok = await showConfirm('Restore Backup?', 'This will replace current inventory, procedures, tasks, and logs with the backup file.', 'Restore');
+            if (!ok) return;
+
+            const backup = {
+                inventory: parsed.inventory,
+                procedures: parsed.procedures,
+                tasks: parsed.tasks || [],
+                logs: parsed.logs || []
+            };
+            state = normalizeServerData({ ...backup, config: state.config });
+            renderAll();
+            showToast('Backup restored successfully');
+            cloudPost('restoreBackup', { backup });
+        } catch {
+            showToast('Could not read JSON backup file');
+        }
+        event.target.value = '';
+    };
+    reader.readAsText(file);
+}
+
+// Launch application
+window.onload = init;
+</script>
+</body>
+</html>
