@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         /* ==========================================================================
            GAJER BRAND DESIGN TOKENS — LIGHT (ROSE GOLD) & DARK (WARM ESPRESSO)
@@ -33,22 +34,22 @@
             --shadow-sm: 0 1px 3px rgba(74, 59, 50, 0.06);
             --shadow-md: 0 6px 18px rgba(74, 59, 50, 0.08);
             --shadow-lg: 0 14px 36px rgba(74, 59, 50, 0.16);
-            --overlay: rgba(42, 31, 26, 0.48);
+            --overlay: rgba(42, 31, 26, 0.50);
             --btn-primary-text: #FFFFFF;
         }
 
         [data-theme="dark"] {
-            --primary: #D48A95;
-            --primary-hover: #E09BA5;
-            --primary-soft: rgba(212, 138, 149, 0.16);
-            --accent: #E2C15A;
-            --accent-soft: rgba(226, 193, 90, 0.16);
+            --primary: #D18792;
+            --primary-hover: #DF9BA5;
+            --primary-soft: rgba(209, 135, 146, 0.16);
+            --accent: #E2BF52;
+            --accent-soft: rgba(226, 191, 82, 0.16);
             --text-dark: #F5EDE8;
-            --text-muted: #B8A398;
-            --surface-tint: #312722;
-            --bg: #1B1512;
-            --card: #261E1A;
-            --border: #3E322C;
+            --text-muted: #B5A399;
+            --surface-tint: #312824;
+            --bg: #1C1715;
+            --card: #261F1C;
+            --border: #3E332E;
             --danger: #F87171;
             --danger-soft: rgba(248, 113, 113, 0.16);
             --warning: #FBBF24;
@@ -58,8 +59,8 @@
             --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
             --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.38);
             --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.56);
-            --overlay: rgba(12, 9, 8, 0.74);
-            --btn-primary-text: #1B1512;
+            --overlay: rgba(12, 9, 8, 0.76);
+            --btn-primary-text: #1C1715;
         }
 
         * {
@@ -88,7 +89,7 @@
         .shadow-card { box-shadow: var(--shadow-sm); }
         .shadow-elevated { box-shadow: var(--shadow-md); }
 
-        /* Tactile SOVEREIGN-style Buttons */
+        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -101,7 +102,7 @@
             font-size: 0.875rem;
             cursor: pointer;
             border: 1px solid transparent;
-            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
             user-select: none;
             white-space: nowrap;
         }
@@ -146,7 +147,7 @@
             color: var(--text-dark);
             border: 1px solid var(--border);
             cursor: pointer;
-            transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+            transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease;
         }
         .btn-icon:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
         .btn-icon:active:not(:disabled) { transform: scale(0.94); }
@@ -174,7 +175,7 @@
             cursor: not-allowed;
         }
 
-        /* Filter & Staff Pills */
+        /* Filter Pills */
         .pill {
             display: inline-flex;
             align-items: center;
@@ -200,36 +201,36 @@
             color: var(--btn-primary-text);
         }
 
-        /* Sync Pill */
+        /* Sync Status Pill */
         .sync-pill {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            padding: 0.32rem 0.7rem;
+            padding: 0.3rem 0.7rem;
             border-radius: 9999px;
             font-size: 0.74rem;
             font-weight: 600;
-            border: 1px solid var(--border);
+            border: 1px solid transparent;
             cursor: pointer;
             transition: all 0.2s ease;
             white-space: nowrap;
         }
-        .sync-pill.synced { background: var(--success-soft); color: var(--success); border-color: transparent; }
-        .sync-pill.syncing { background: var(--accent-soft); color: var(--warning); border-color: transparent; }
+        .sync-pill.synced { background: var(--success-soft); color: var(--success); }
+        .sync-pill.syncing { background: var(--accent-soft); color: var(--warning); }
         .sync-pill.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
-        .sync-pill.local { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+        .sync-pill.demo { background: var(--primary-soft); color: var(--primary); }
 
         @keyframes spin { to { transform: rotate(360deg); } }
         .spin { animation: spin 0.9s linear infinite; }
 
-        /* Responsive Navigation Shell (>= 900px Desktop Sidebar / < 900px Mobile Bars) */
+        /* Responsive Layout Shell (>= 900px Desktop Sidebar / < 900px Mobile Bars) */
         .desktop-sidebar {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             bottom: 0;
-            width: 256px;
+            width: 264px;
             background-color: var(--card);
             border-right: 1px solid var(--border);
             z-index: 30;
@@ -265,20 +266,20 @@
             .mobile-topbar { display: none; }
             .mobile-bottomnav { display: none; }
             .main-content {
-                margin-left: 256px;
+                margin-left: 264px;
                 padding: 1.75rem 2.25rem 3rem 2.25rem;
-                max-width: calc(100% - 256px);
+                max-width: calc(100% - 264px);
             }
         }
 
-        /* Sidebar Nav Link */
+        /* Nav Links */
         .nav-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
             width: 100%;
             min-height: 44px;
-            padding: 0.68rem 0.95rem;
+            padding: 0.65rem 0.9rem;
             border-radius: 0.75rem;
             font-weight: 600;
             font-size: 0.9rem;
@@ -291,7 +292,6 @@
         .nav-item:hover { background-color: var(--surface-tint); color: var(--text-dark); }
         .nav-item.active { background-color: var(--primary-soft); color: var(--primary); }
 
-        /* Mobile Bottom Nav Item (>= 44px touch target) */
         .bnav-item {
             flex: 1;
             min-height: 56px;
@@ -300,7 +300,7 @@
             align-items: center;
             justify-content: center;
             gap: 0.22rem;
-            padding: 0.45rem 0.25rem;
+            padding: 0.45rem 0.2rem;
             font-size: 0.68rem;
             font-weight: 600;
             color: var(--text-muted);
@@ -311,7 +311,7 @@
         }
         .bnav-item.active { color: var(--primary); }
 
-        /* Custom Smooth Checkbox */
+        /* Custom Checkbox */
         .custom-check {
             appearance: none;
             width: 1.45rem;
@@ -337,6 +337,47 @@
             background-color: var(--btn-primary-text);
             clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
         }
+
+        /* Toggle Switch (for User Active/Paused) */
+        .switch-btn {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            border-radius: 9999px;
+            background: var(--border);
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        .switch-btn.on { background: var(--success); }
+        .switch-btn::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #FFFFFF;
+            transition: transform 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        .switch-btn.on::after { transform: translateX(18px); }
+
+        /* Full-Screen Branded Sign-In Overlay */
+        #authOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            overflow-y: auto;
+        }
+        #authOverlay.hidden { display: none; }
 
         /* Slide-Over Drawer */
         .drawer-backdrop {
@@ -399,7 +440,7 @@
         }
         .modal-backdrop.open .modal-card { transform: scale(1); }
 
-        /* Procedure Completion Gold/Rose Shimmer */
+        /* Celebratory Gold Shimmer */
         @keyframes shimmerCelebrate {
             0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.65); border-color: var(--accent); }
             45% { box-shadow: 0 0 0 14px rgba(183, 110, 121, 0.08); border-color: var(--primary); }
@@ -413,7 +454,7 @@
             bottom: 5.25rem;
             right: 1rem;
             left: 1rem;
-            z-index: 80;
+            z-index: 100;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
@@ -476,12 +517,81 @@
         .data-table tr:last-child td { border-bottom: none; }
         .data-table tbody tr:hover { background-color: var(--surface-tint); }
 
-        /* Hide scrollbars on horizontal pill rails */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
+
+<!-- ==========================================================================
+     FULL-SCREEN BRANDED SIGN-IN OVERLAY (Shown when not authenticated)
+     ========================================================================== -->
+<div id="authOverlay">
+    <div class="w-full max-w-md bg-card border border-warm rounded-3xl p-6 sm:p-8 shadow-elevated my-auto" style="border-top: 5px solid var(--primary);">
+        <!-- Brand Mark -->
+        <div class="flex flex-col items-center text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 shadow-card"
+                 style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #FFFFFF;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-main">Gajer Inventory &amp; Procedures</h1>
+            <p class="text-sm text-muted mt-1">Sign in with your authorized clinic Google account.</p>
+        </div>
+
+        <!-- Inline Auth Error Banner -->
+        <div id="authErrorBanner" class="hidden mb-4 p-3.5 rounded-xl text-xs font-semibold leading-relaxed"
+             style="background: var(--danger-soft); color: var(--danger);"></div>
+
+        <!-- Loading Spinner during Google Token Verification -->
+        <div id="authVerifyingBox" class="hidden mb-4 p-4 rounded-xl bg-tint border border-warm flex items-center justify-center gap-3 text-sm font-semibold text-main">
+            <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span>Verifying clinic access...</span>
+        </div>
+
+        <!-- Google Sign-In Button Container -->
+        <div id="googleBtnSection" class="flex flex-col items-center mb-4">
+            <div id="googleSignInBtn" class="min-h-[44px] flex items-center justify-center w-full"></div>
+            <p id="googleBtnHint" class="hidden text-xs text-muted text-center mt-2">
+                Configure your Apps Script URL and Google Client ID below to enable Google Sign-In.
+            </p>
+        </div>
+
+        <!-- Subtle Toggle for Connection Setup (when already configured) -->
+        <div class="text-center mb-3">
+            <button type="button" id="toggleSetupBtn" class="text-xs font-semibold text-muted hover:text-main underline" onclick="toggleConnectionSetup()">
+                Connection Setup
+            </button>
+        </div>
+
+        <!-- Connection Setup Panel -->
+        <form id="connectionSetupPanel" onsubmit="saveConnectionSettings(event)" class="hidden p-4 rounded-2xl bg-tint border border-warm mb-4 flex flex-col gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-muted">Clinic Backend Setup</div>
+            <div>
+                <label class="block text-[11px] font-semibold text-muted mb-1">Apps Script Web App URL (ending in /exec)</label>
+                <input type="url" id="setupScriptUrl" class="input-field font-mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" required>
+            </div>
+            <div>
+                <label class="block text-[11px] font-semibold text-muted mb-1">Google OAuth Client ID (.apps.googleusercontent.com)</label>
+                <input type="text" id="setupClientId" class="input-field font-mono text-xs" placeholder="123456789-abc....apps.googleusercontent.com" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Save Settings</button>
+        </form>
+
+        <!-- Divider + Local Demo Mode Option -->
+        <div class="relative flex items-center py-2 mb-3">
+            <div class="flex-grow border-t border-warm"></div>
+            <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">or</span>
+            <div class="flex-grow border-t border-warm"></div>
+        </div>
+
+        <button type="button" class="btn btn-secondary w-full" onclick="enterDemoMode('admin')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Preview in Local Demo Mode
+        </button>
+    </div>
+</div>
 
 <!-- ==========================================================================
      DESKTOP FIXED SIDEBAR (>= 900px)
@@ -491,22 +601,22 @@
         <!-- Brand Header -->
         <div class="flex items-center gap-3 px-2 py-2.5 mb-3 border-b border-warm">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-card"
-                 style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
+                 style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #FFFFFF;">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
                 </svg>
             </div>
             <div class="min-w-0">
                 <div class="font-bold text-base leading-tight truncate text-main">Gajer Practice</div>
-                <div class="text-xs text-muted truncate">Inventory & Procedures</div>
+                <div class="text-xs text-muted truncate">Inventory &amp; Procedures</div>
             </div>
         </div>
 
-        <!-- Live Clock + Sync Status Row -->
+        <!-- Live Clock & Sync Pill -->
         <div class="px-2.5 py-2.5 mb-4 rounded-xl bg-tint border border-warm flex flex-col gap-2">
             <div class="text-xs text-muted font-medium" id="desktopClock"></div>
             <div class="flex items-center justify-between gap-1.5">
-                <button class="sync-pill local flex-1 justify-center" id="desktopSyncPill" onclick="handleSyncPillClick()"></button>
+                <button class="sync-pill demo flex-1 justify-center" id="desktopSyncPill" onclick="handleSyncPillClick()"></button>
                 <button class="btn-icon shrink-0" style="min-width: 32px; min-height: 32px; padding: 0.3rem;"
                         onclick="manualRefresh()" title="Refresh from Google Sheet" aria-label="Refresh">
                     <svg class="refresh-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -545,28 +655,41 @@
                     Logsheet
                 </span>
             </button>
-            <button class="nav-item" data-view="admin" onclick="switchView('admin')">
+            <button id="desktopAdminNavBtn" class="nav-item hidden" data-view="admin" onclick="switchView('admin')">
                 <span class="flex items-center gap-3">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Admin
                 </span>
-                <span id="adminLockIndicator" class="hidden text-xs text-muted" title="PIN Protected">🔒</span>
             </button>
         </nav>
     </div>
 
-    <!-- Sidebar Footer: Active Staff + Theme Toggle -->
-    <div class="pt-3 border-t border-warm flex flex-col gap-2">
-        <div class="px-2">
-            <label class="block text-[11px] font-semibold uppercase tracking-wide text-muted mb-1">Active Staff</label>
-            <select id="desktopActiveStaff" class="input-field" style="min-height: 34px; padding: 0.3rem 0.6rem; font-size: 0.82rem;" onchange="setActiveStaff(this.value)"></select>
-        </div>
-        <button onclick="toggleTheme()" class="nav-item">
-            <span class="flex items-center gap-3">
+    <!-- Sidebar Footer: Theme Toggle + User Profile Card -->
+    <div class="pt-3 border-t border-warm flex flex-col gap-2.5">
+        <button onclick="toggleTheme()" class="nav-item" style="min-height: 38px; padding: 0.45rem 0.75rem;">
+            <span class="flex items-center gap-2.5 text-sm">
                 <span class="theme-icon"></span>
                 <span class="theme-label">Warm Espresso</span>
             </span>
         </button>
+
+        <div class="p-3 rounded-xl bg-tint border border-warm">
+            <div class="flex items-center gap-2.5 mb-2.5">
+                <div id="desktopUserAvatar" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden"
+                     style="background: var(--primary); color: var(--btn-primary-text);"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span id="desktopUserName" class="text-xs font-bold text-main truncate"></span>
+                        <span id="desktopUserRoleBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0"></span>
+                    </div>
+                    <div id="desktopUserEmail" class="text-[11px] text-muted truncate"></div>
+                </div>
+            </div>
+            <button onclick="handleSignOut()" class="btn btn-secondary w-full" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </button>
+        </div>
     </div>
 </aside>
 
@@ -576,8 +699,8 @@
 <header class="mobile-topbar items-center justify-between gap-2 px-3.5 py-2.5">
     <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-             style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+             style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #FFFFFF;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
             </svg>
         </div>
@@ -586,10 +709,10 @@
             <div class="text-[11px] text-muted truncate" id="mobileClock"></div>
         </div>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-        <button class="sync-pill local" id="mobileSyncPill" onclick="handleSyncPillClick()"></button>
-        <button class="btn-icon" onclick="manualRefresh()" title="Refresh" aria-label="Refresh">
-            <svg class="refresh-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="flex items-center gap-1.5 shrink-0 relative">
+        <button class="sync-pill demo" id="mobileSyncPill" onclick="handleSyncPillClick()"></button>
+        <button class="btn-icon" onclick="manualRefresh()" aria-label="Refresh">
+            <svg class="refresh-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
             </svg>
@@ -597,6 +720,22 @@
         <button onclick="toggleTheme()" class="btn-icon" aria-label="Toggle Theme">
             <span class="theme-icon"></span>
         </button>
+        <button id="mobileAvatarBtn" onclick="toggleMobileUserMenu()" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs overflow-hidden border border-warm cursor-pointer"
+                style="background: var(--primary); color: var(--btn-primary-text);" aria-label="Account Menu"></button>
+
+        <!-- Mobile Account Popover -->
+        <div id="mobileUserMenu" class="hidden absolute right-0 top-12 w-60 bg-card border border-warm rounded-2xl p-3.5 shadow-elevated z-50">
+            <div class="mb-3 pb-2.5 border-b border-warm">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="mobileMenuName" class="text-sm font-bold text-main truncate"></span>
+                    <span id="mobileMenuRole" class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0"></span>
+                </div>
+                <div id="mobileMenuEmail" class="text-xs text-muted truncate mt-0.5"></div>
+            </div>
+            <button onclick="toggleMobileUserMenu(); handleSignOut();" class="btn btn-secondary w-full" style="min-height: 36px; font-size: 0.8rem;">
+                Sign Out
+            </button>
+        </div>
     </div>
 </header>
 
@@ -605,22 +744,31 @@
      ========================================================================== -->
 <main class="main-content">
 
-    <!-- Local Demo Mode Non-Blocking Banner -->
-    <div id="demoBanner" class="hidden mb-5 rounded-2xl px-4 py-3 border border-warm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+    <!-- Local Demo Mode Banner with Quick Role Switcher -->
+    <div id="demoModeBanner" class="hidden mb-5 rounded-2xl px-4 py-3 border border-warm flex flex-col md:flex-row md:items-center justify-between gap-3"
          style="background: var(--primary-soft);">
         <div class="flex items-center gap-2.5 text-sm">
             <span class="text-base">🧪</span>
-            <span class="text-main"><strong>Local Demo Mode</strong> — Changes save to this browser only. Connect your Google Sheet to sync across clinic devices.</span>
+            <span class="text-main"><strong>Local Demo Mode</strong> — Previewing locally. Switch roles to test Admin vs. Staff views.</span>
         </div>
-        <button class="btn btn-primary shrink-0" style="min-height: 36px; padding: 0.4rem 0.85rem;" onclick="openConnectModal()">Connect Google Sheet</button>
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl p-0.5 bg-card border border-warm">
+                <button id="demoRoleAdminBtn" class="px-3 py-1 rounded-lg text-xs font-bold transition" onclick="switchDemoRole('admin')">Demo Admin</button>
+                <button id="demoRoleStaffBtn" class="px-3 py-1 rounded-lg text-xs font-bold transition" onclick="switchDemoRole('staff')">Demo Staff</button>
+            </div>
+            <button class="btn btn-primary" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;" onclick="openLiveSignIn()">Sign In Live</button>
+        </div>
     </div>
 
     <!-- ==================== 1. DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="view-section active">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-main">Command Dashboard</h1>
-                <p class="text-sm text-muted" id="dashboardDateSubtitle"></p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-2xl font-bold tracking-tight text-main" id="dashboardGreeting">Welcome</h1>
+                    <span id="dashUserBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);"></span>
+                </div>
+                <p class="text-sm text-muted mt-0.5" id="dashboardDateSubtitle"></p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button class="btn btn-secondary" onclick="openRestockModal()">
@@ -634,7 +782,7 @@
             </div>
         </div>
 
-        <!-- Live KPI Summary Cards -->
+        <!-- 4 KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
             <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('inventory'); setInvFilter('all')">
                 <div class="text-xs font-semibold text-muted uppercase tracking-wide">Total Supplies</div>
@@ -642,38 +790,37 @@
                 <div class="text-xs text-muted mt-1">Tracked items</div>
             </div>
             <div id="kpiAlertCard" class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer transition" onclick="switchView('inventory'); setInvFilter('low')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Needs Attention</div>
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Low / Empty Alerts</div>
                 <div class="text-2xl sm:text-3xl font-bold mt-1" id="kpiAlerts">0</div>
-                <div class="text-xs text-muted mt-1" id="kpiAlertsSub">Low &amp; empty stock</div>
+                <div class="text-xs text-muted mt-1" id="kpiAlertsSub">Stock alerts</div>
             </div>
             <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Pending Today</div>
-                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiPendingProcs">0</div>
-                <div class="text-xs text-muted mt-1" id="kpiPendingProcsSub">Procedures left</div>
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Checklists Progress</div>
+                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiChecklistPct">0%</div>
+                <div class="text-xs text-muted mt-1" id="kpiChecklistSub">0 / 0 tasks checked</div>
             </div>
             <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('logsheet'); setLogFilter('Audit')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Last Audit</div>
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Last Inventory Audit</div>
                 <div class="text-lg sm:text-xl font-bold text-main mt-1.5 truncate" id="kpiLastAuditDate">—</div>
                 <div class="text-xs text-muted mt-1 truncate" id="kpiLastAuditBy">Not logged yet</div>
             </div>
         </div>
 
-        <!-- Quick Inventory Audit Sign-Off Card -->
-        <div class="bg-card border border-warm rounded-2xl p-4 sm:p-5 mb-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4" style="border-left: 4px solid var(--accent);">
+        <!-- Inline Quick Inventory Audit Banner -->
+        <div class="bg-card border border-warm rounded-2xl p-4 sm:p-5 mb-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border-left: 4px solid var(--accent);">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Quick Inventory Audit Sign-Off</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Quick Inventory Audit</div>
                 <div class="text-sm text-main" id="dashLastAuditText">No inventory audit has been logged yet.</div>
             </div>
-            <form onsubmit="submitInventoryAudit(event, 'dashAuditInitials')" class="flex flex-wrap items-center gap-2">
-                <div id="dashStaffChips" class="flex flex-wrap gap-1.5"></div>
-                <input type="text" id="dashAuditInitials" class="input-field" placeholder="Initials" required maxlength="6" style="width: 96px;">
-                <button type="submit" class="btn btn-primary">Log Audit</button>
-            </form>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <span class="text-xs font-semibold text-muted">Signing as <strong id="dashSigningInitials" class="text-main"></strong></span>
+                <button type="button" class="btn btn-primary" onclick="submitQuickInventoryAudit()">Log Inventory Audit</button>
+            </div>
         </div>
 
         <!-- Two-Column Command Overview -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Needs Attention Low/Empty Stock Card -->
+            <!-- Needs Attention -->
             <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base font-bold text-main flex items-center gap-2">
@@ -685,7 +832,7 @@
                 <div id="dashAttentionList" class="flex flex-col gap-2.5 flex-1"></div>
             </div>
 
-            <!-- Today's Procedures Overview -->
+            <!-- Today's Procedures -->
             <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base font-bold text-main flex items-center gap-2">
@@ -704,21 +851,21 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-main">Inventory Management</h1>
-                <p class="text-sm text-muted">Adjust counts, monitor low stock, and generate restock orders.</p>
+                <p class="text-sm text-muted">Adjust counts, filter by category, and build restock orders.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button class="btn btn-primary" onclick="openItemDrawer()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Add Supply
                 </button>
-                <button class="btn btn-secondary" onclick="openRestockModal()">Order List</button>
+                <button class="btn btn-secondary" onclick="openRestockModal()">Restock Order List</button>
                 <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCSVImport(event)">
                 <button class="btn btn-secondary" onclick="document.getElementById('csvFileInput').click()">Import CSV</button>
                 <button class="btn btn-secondary" onclick="exportInventoryCSV()">Export CSV</button>
             </div>
         </div>
 
-        <!-- Search & Dynamic Filter Pills -->
+        <!-- Search & Filter Pills -->
         <div class="flex flex-col gap-3 mb-5">
             <div class="relative">
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -752,7 +899,7 @@
     <section id="view-checklists" class="view-section">
         <div class="mb-5">
             <h1 class="text-2xl font-bold tracking-tight text-main">Operational Checklists</h1>
-            <p class="text-sm text-muted">Check off every task in a procedure card to unlock staff sign-off.</p>
+            <p class="text-sm text-muted">Complete all tasks in a procedure card to unlock one-click sign-off.</p>
         </div>
         <div id="proceduresContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
@@ -762,7 +909,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-main">Activity Logsheet</h1>
-                <p class="text-sm text-muted">Complete audit trail of completed procedures, audits, and inventory adjustments.</p>
+                <p class="text-sm text-muted">Chronological audit trail of procedures, audits, and inventory changes.</p>
             </div>
             <button class="btn btn-secondary" onclick="exportLogsCSV()">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -770,21 +917,16 @@
             </button>
         </div>
 
-        <!-- Search, Type Pills & Staff Dropdown -->
+        <!-- Search & Type Filter Pills -->
         <div class="flex flex-col gap-3 mb-5">
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <div class="relative flex-1">
-                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="logSearch" class="input-field" style="padding-left: 2.4rem;" placeholder="Search logs by task, details, or initials..." oninput="renderLogs()">
-                </div>
-                <select id="logStaffFilter" class="input-field sm:w-44" onchange="renderLogs()">
-                    <option value="all">All Staff</option>
-                </select>
+            <div class="relative">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="logSearch" class="input-field" style="padding-left: 2.4rem;" placeholder="Search logs by initials, task, or details..." oninput="renderLogs()">
             </div>
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="logFilterPills">
                 <button class="pill active" data-logtype="all" onclick="setLogFilter('all')">All</button>
-                <button class="pill" data-logtype="Procedure" onclick="setLogFilter('Procedure')">Procedure</button>
                 <button class="pill" data-logtype="Audit" onclick="setLogFilter('Audit')">Audit</button>
+                <button class="pill" data-logtype="Procedure" onclick="setLogFilter('Procedure')">Procedure</button>
                 <button class="pill" data-logtype="Inventory" onclick="setLogFilter('Inventory')">Inventory</button>
             </div>
         </div>
@@ -794,10 +936,10 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th style="width: 180px;">Date &amp; Time</th>
+                        <th style="width: 175px;">Date &amp; Time</th>
                         <th style="width: 90px;">Initials</th>
-                        <th style="width: 120px;">Type</th>
-                        <th>Task</th>
+                        <th style="width: 115px;">Type</th>
+                        <th>Task / Item</th>
                         <th>Details</th>
                     </tr>
                 </thead>
@@ -809,130 +951,86 @@
         <div id="logMobileList" class="md:hidden flex flex-col gap-2.5"></div>
     </section>
 
-    <!-- ==================== 5. ADMIN VIEW ==================== -->
+    <!-- ==================== 5. ADMIN SETTINGS VIEW (Admin Role Only) ==================== -->
     <section id="view-admin" class="view-section">
-        <!-- Optional Manager PIN Pad Overlay -->
-        <div id="adminPinOverlay" class="hidden max-w-sm mx-auto my-8 bg-card border border-warm rounded-2xl p-6 shadow-elevated text-center">
-            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--primary-soft); color: var(--primary);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-            <h2 class="text-lg font-bold text-main">Admin Settings Locked</h2>
-            <p class="text-xs text-muted mb-5">Enter your 4-digit Manager PIN to continue.</p>
-            <div class="flex justify-center gap-3.5 mb-5" id="pinDots">
-                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
-                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
-                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
-                <span class="w-3.5 h-3.5 rounded-full border-2 border-warm transition"></span>
-            </div>
-            <div id="pinErrorMsg" class="text-xs font-semibold mb-3 hidden" style="color: var(--danger);">Incorrect PIN. Please try again.</div>
-            <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto">
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('1')">1</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('2')">2</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('3')">3</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('4')">4</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('5')">5</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('6')">6</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('7')">7</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('8')">8</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('9')">9</button>
-                <button class="btn btn-ghost py-3 text-xs" onclick="clearPinEntry()">Clear</button>
-                <button class="btn btn-secondary py-3 text-base" onclick="enterPinDigit('0')">0</button>
-                <button class="btn btn-ghost py-3 text-xs" onclick="backspacePin()">⌫</button>
-            </div>
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold tracking-tight text-main">Admin Settings</h1>
+            <p class="text-sm text-muted">Manage authorized clinic Google accounts, procedure cards, tasks, and backups.</p>
         </div>
 
-        <!-- Admin Controls Content -->
-        <div id="adminContent">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-main">Admin Settings</h1>
-                    <p class="text-sm text-muted">Manage Google Sheets cloud sync, staff roster, PIN lock, procedures, and backups.</p>
-                </div>
-                <button id="lockAdminBtn" class="hidden btn btn-secondary" onclick="lockAdmin()">🔒 Lock Admin</button>
-            </div>
+        <!-- Section 1: Authorized Users & Access Control -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card" style="border-top: 4px solid var(--primary);">
+            <h2 class="text-base font-bold text-main mb-1">1. Authorized Users &amp; Access Control</h2>
+            <p class="text-xs text-muted mb-4">Only Google accounts listed and marked Active below can sign into Gajer Operations.</p>
 
-            <!-- 1. Google Sheets Cloud Sync Card -->
-            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card" style="border-left: 4px solid var(--primary);">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
-                    <div>
-                        <h2 class="text-base font-bold text-main">Google Sheets Cloud Sync</h2>
-                        <p class="text-xs text-muted mt-0.5" id="adminSyncSummary"></p>
-                    </div>
-                    <span id="adminSyncBadge" class="sync-pill local self-start"></span>
-                </div>
-                <div class="p-3 rounded-xl bg-tint border border-warm text-xs font-mono text-muted mb-4 break-all" id="adminMaskedUrl">
-                    Not connected — running in Local Demo Mode
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button class="btn btn-primary" onclick="openConnectModal()">Edit Connection / Switch Mode</button>
-                    <button class="btn btn-secondary" id="adminTestConnBtn" onclick="testCloudConnection()">Test Connection</button>
-                    <button class="btn btn-secondary" id="adminForceSyncBtn" onclick="manualRefresh()">Force Sync Now</button>
-                </div>
-            </div>
-
-            <!-- 2. Staff Roster & Manager PIN Row -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-                <!-- Staff Roster Manager -->
-                <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
-                    <h2 class="text-base font-bold text-main mb-1">Staff Roster</h2>
-                    <p class="text-xs text-muted mb-3">Initials added here appear as one-tap chips on audits and checklist sign-offs.</p>
-                    <form onsubmit="addStaffInitials(event)" class="flex gap-2 mb-4">
-                        <input type="text" id="newStaffInitials" class="input-field uppercase" placeholder="Initials (e.g. AG)" maxlength="6" required>
-                        <button type="submit" class="btn btn-primary shrink-0">+ Add</button>
-                    </form>
-                    <div id="adminStaffList" class="flex flex-wrap gap-2"></div>
-                </div>
-
-                <!-- Manager PIN Settings -->
-                <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
-                    <h2 class="text-base font-bold text-main mb-1">Manager PIN Lock</h2>
-                    <p class="text-xs text-muted mb-3" id="adminPinStatusText">No PIN set — Admin Settings are currently open.</p>
-                    <form onsubmit="saveAdminPin(event)" class="flex flex-wrap gap-2">
-                        <input type="password" id="adminPinInput" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="input-field flex-1" placeholder="Enter 4-digit PIN" required>
-                        <button type="submit" class="btn btn-primary">Save PIN</button>
-                        <button type="button" id="clearPinBtn" class="hidden btn btn-secondary" onclick="clearAdminPin()">Remove PIN</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 3. Manage Procedures -->
-            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card">
-                <h2 class="text-base font-bold text-main mb-3">Manage Procedure Cards</h2>
-                <form onsubmit="addProcedure(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
-                    <input type="text" id="newProcedureName" class="input-field" placeholder="Procedure Name (e.g. Weekly Deep Clean)" required>
-                    <select id="newProcedureFreq" class="input-field">
-                        <option value="Daily">Daily</option>
-                        <option value="Weekly">Weekly</option>
-                        <option value="Monthly">Monthly</option>
+            <form onsubmit="handleUpsertUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
+                <input type="email" id="userEmailInput" class="input-field lg:col-span-2" placeholder="Clinic Email (e.g. jane@gajerpractice.com)" required>
+                <input type="text" id="userNameInput" class="input-field" placeholder="Full Name" required>
+                <div class="flex gap-2">
+                    <input type="text" id="userInitialsInput" class="input-field uppercase" placeholder="Initials" minlength="2" maxlength="5" required>
+                    <select id="userRoleInput" class="input-field">
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
                     </select>
-                    <button type="submit" class="btn btn-primary">+ Add Procedure</button>
-                </form>
-                <div id="adminProceduresList" class="flex flex-col gap-2"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Save User</button>
+            </form>
+
+            <div class="p-3 rounded-xl bg-tint border border-warm text-xs text-muted mb-4 flex items-start gap-2">
+                <span>ℹ️</span>
+                <span>Pausing or deleting a user revokes their access immediately on their next sync. At least one active Admin must remain enabled.</span>
             </div>
 
-            <!-- 4. Manage Tasks -->
-            <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <h2 class="text-base font-bold text-main">Manage Checklist Tasks</h2>
-                    <select id="adminTaskFilter" class="input-field sm:w-64" onchange="renderAdminUI()"></select>
-                </div>
-                <form onsubmit="addTask(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
-                    <select id="newTaskProcedureId" class="input-field sm:col-span-1" required></select>
-                    <input type="text" id="newTaskText" class="input-field sm:col-span-2" placeholder="New Task Description" required>
-                    <button type="submit" class="btn btn-primary">+ Add Task</button>
-                </form>
-                <div id="adminTasksList" class="flex flex-col gap-2"></div>
-            </div>
+            <div id="adminUsersList" class="flex flex-col gap-2.5"></div>
+        </div>
 
-            <!-- 5. Backup & Restore -->
-            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
-                <h2 class="text-base font-bold text-main mb-1">Backup &amp; Restore</h2>
-                <p class="text-xs text-muted mb-4">Download a full JSON snapshot of inventory, procedures, tasks, and logs, or restore from a previous backup.</p>
-                <div class="flex flex-wrap gap-2.5">
-                    <button class="btn btn-secondary" onclick="exportFullJSON()">📥 Download JSON Snapshot</button>
-                    <input type="file" id="jsonBackupInput" accept=".json" class="hidden" onchange="importFullJSON(event)">
-                    <button class="btn btn-secondary" onclick="document.getElementById('jsonBackupInput').click()">⬆️ Restore from JSON</button>
+        <!-- Section 2: Procedure Cards Manager -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card">
+            <h2 class="text-base font-bold text-main mb-3">2. Procedure Cards Manager</h2>
+            <form onsubmit="addProcedure(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+                <input type="text" id="newProcedureName" class="input-field" placeholder="Procedure Name (e.g. Weekly Deep Clean)" required>
+                <select id="newProcedureFreq" class="input-field">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                </select>
+                <button type="submit" class="btn btn-primary">+ Add Procedure</button>
+            </form>
+            <div id="adminProceduresList" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Section 3: Individual Tasks Manager -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h2 class="text-base font-bold text-main">3. Individual Tasks Manager</h2>
+                <select id="adminTaskFilter" class="input-field sm:w-64" onchange="renderAdminUI()"></select>
+            </div>
+            <form onsubmit="addTask(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
+                <select id="newTaskProcedureId" class="input-field sm:col-span-1" required></select>
+                <input type="text" id="newTaskText" class="input-field sm:col-span-2" placeholder="New Task Description" required>
+                <button type="submit" class="btn btn-primary">+ Add Task</button>
+            </form>
+            <div id="adminTasksList" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Section 4: Backup & Connection -->
+        <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
+            <h2 class="text-base font-bold text-main mb-3">4. Backup &amp; Connection</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <div class="p-3 rounded-xl bg-tint border border-warm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Connected Apps Script URL</div>
+                    <div id="adminInfoScriptUrl" class="text-xs font-mono text-main break-all"></div>
                 </div>
+                <div class="p-3 rounded-xl bg-tint border border-warm">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Google OAuth Client ID</div>
+                    <div id="adminInfoClientId" class="text-xs font-mono text-main break-all"></div>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+                <button class="btn btn-secondary" onclick="exportFullJSON()">📥 Download JSON Backup</button>
+                <input type="file" id="jsonBackupInput" accept=".json" class="hidden" onchange="importFullJSON(event)">
+                <button class="btn btn-secondary" onclick="document.getElementById('jsonBackupInput').click()">⬆️ Restore JSON Backup</button>
+                <button class="btn btn-danger ml-auto" onclick="handleSignOut()">Sign Out</button>
             </div>
         </div>
     </section>
@@ -960,58 +1058,11 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>Logs</span>
     </button>
-    <button class="bnav-item" data-view="admin" onclick="switchView('admin')">
+    <button id="mobileAdminNavBtn" class="bnav-item hidden" data-view="admin" onclick="switchView('admin')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Admin</span>
     </button>
 </nav>
-
-<!-- ==========================================================================
-     MODAL: CONNECT TO CLINIC GOOGLE SHEET
-     ========================================================================== -->
-<div id="connectModal" class="modal-backdrop" onclick="if(event.target===this) closeConnectModal()">
-    <div class="modal-card" style="max-width: 470px;">
-        <div class="flex items-center justify-between p-5 border-b border-warm">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                     style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                </div>
-                <div>
-                    <h2 class="text-base font-bold text-main">Connect to Clinic Sheet</h2>
-                    <p class="text-xs text-muted">Sync live data with your Google Sheets backend</p>
-                </div>
-            </div>
-            <button class="btn-icon" onclick="closeConnectModal()" aria-label="Close">✕</button>
-        </div>
-        <form onsubmit="handleConnectSubmit(event)" class="p-5 flex flex-col gap-4">
-            <div id="presetUrlNotice" class="hidden p-3 rounded-xl text-xs font-medium border border-warm bg-tint text-main">
-                ✓ Clinic Web App URL is pre-configured. Enter your Clinic Access Code below to sign in.
-            </div>
-            <div id="connectUrlGroup">
-                <label class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Google Apps Script Web App URL</label>
-                <input type="url" id="connectUrlInput" class="input-field font-mono text-xs"
-                       placeholder="https://script.google.com/macros/s/.../exec">
-                <p class="text-[11px] text-muted mt-1">Paste the deployed Web App URL ending in <code>/exec</code>.</p>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Clinic Access Code</label>
-                <div class="relative">
-                    <input type="password" id="connectCodeInput" class="input-field" style="padding-right: 4.2rem;"
-                           placeholder="Enter clinic access code" autocomplete="off" required>
-                    <button type="button" id="toggleCodeVisBtn"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold px-2 py-1 rounded text-muted hover:text-main"
-                            onclick="toggleConnectCodeVisibility()">Show</button>
-                </div>
-            </div>
-            <div id="connectErrorMsg" class="hidden p-3 rounded-xl text-xs font-semibold" style="background: var(--danger-soft); color: var(--danger);"></div>
-            <div class="flex flex-col gap-2 pt-1">
-                <button type="submit" id="connectSubmitBtn" class="btn btn-primary w-full">Connect &amp; Sync</button>
-                <button type="button" class="btn btn-secondary w-full" onclick="continueLocalDemo()">Continue in Local Demo Mode</button>
-            </div>
-        </form>
-    </div>
-</div>
 
 <!-- ==========================================================================
      SLIDE-OVER DRAWER: ADD / EDIT SUPPLY
@@ -1071,7 +1122,7 @@
         <div class="flex items-center justify-between p-5 border-b border-warm">
             <div>
                 <h2 class="text-lg font-bold text-main">Restock Order List</h2>
-                <p class="text-xs text-muted">Supplies currently empty or at/below their alert threshold.</p>
+                <p class="text-xs text-muted">Supplies currently empty or at/below alert threshold.</p>
             </div>
             <button class="btn-icon" onclick="closeRestockModal()" aria-label="Close">✕</button>
         </div>
@@ -1104,25 +1155,27 @@
 
 <script>
 /* ============================================================================
-   PRESET CLINIC CONFIGURATION
+   PRESET CONFIGURATION
    ============================================================================
-   Optional: Paste your deployed Google Apps Script Web App URL (ending in /exec)
-   below before uploading index.html to GitHub Pages. When filled in, staff only
-   need to type the Clinic Access Code once per device.
+   Paste your deployed Apps Script Web App URL and Google OAuth Client ID below
+   before uploading index.html to GitHub Pages. When filled in, staff simply
+   click "Sign in with Google" with zero setup required.
    ============================================================================ */
 const PRESET_CONFIG = {
-    scriptUrl: 'https://script.google.com/a/macros/thegajerpractice.com/s/AKfycbwe0j2JQmfTHu7RsHMbeL_Im5WtYil0oLZVN1tqBUYBsQ1Ijkw959Me5hpIapE9Psy_/exec', // Optional: paste your Apps Script /exec Web App URL here so staff never have to enter it
-    autoRefreshMs: 45000 // Background sync interval (45 seconds)
+    scriptUrl: 'https://script.google.com/macros/s/AKfycbwe0j2JQmfTHu7RsHMbeL_Im5WtYil0oLZVN1tqBUYBsQ1Ijkw959Me5hpIapE9Psy_/exec', 
+    googleClientId: '501574998658-3dq17c6bjf1bhdqu9klsv4nd2tujib3v.apps.googleusercontent.com'
 };
 
 /* ============================================================================
-   STORAGE KEYS & STARTER DEMO DATA (Matches Original Clinic App)
+   STORAGE KEYS & STARTER DEMO DATA
    ============================================================================ */
-const STORAGE_KEYS = {
-    cloudConfig: 'gajer_cloud_config',
-    localData: 'gajer_local_demo_state',
+const LS_KEYS = {
+    scriptUrl: 'gajer_script_url',
+    clientId: 'gajer_google_client_id',
+    sessionToken: 'gajer_session_token',
+    user: 'gajer_user',
     theme: 'gajer_theme',
-    activeStaff: 'gajer_active_staff'
+    demoState: 'gajer_demo_state_v3'
 };
 
 function getStarterData() {
@@ -1151,26 +1204,24 @@ function getStarterData() {
             { id: 't10', procedureId: 'proc_2', text: 'Take inventory of refrigerated meds', done: false }
         ],
         logs: [],
-        config: {
-            staffRoster: ['AG', 'JD', 'KM'],
-            adminPin: ''
-        }
+        users: [
+            { email: 'admin@gajerpractice.com', name: 'Dr. Gajer (Demo)', initials: 'AG', role: 'admin', active: true },
+            { email: 'staff@gajerpractice.com', name: 'Clinic Staff (Demo)', initials: 'CS', role: 'staff', active: true }
+        ]
     };
 }
 
 /* ============================================================================
-   APPLICATION STATE & SYNC ENGINE STATE
+   APPLICATION STATE
    ============================================================================ */
-let cloudConfig = {
-    mode: 'local', // 'cloud' | 'local'
-    scriptUrl: PRESET_CONFIG.scriptUrl || '',
-    accessCode: ''
-};
+let appMode = 'unauthenticated'; // 'live' | 'demo' | 'unauthenticated'
+let sessionToken = null;
+let currentUser = null; // { email, name, initials, role, picture }
 
 let state = getStarterData();
 
 let syncStatus = {
-    state: 'local', // 'synced' | 'syncing' | 'error' | 'local'
+    state: 'demo', // 'synced' | 'syncing' | 'error' | 'demo'
     inFlight: 0,
     lastSyncedAt: null,
     lastError: ''
@@ -1183,20 +1234,25 @@ let sortCol = 'name';
 let sortAsc = true;
 let editProcId = null;
 let editTaskId = null;
-let adminUnlocked = false;
-let pinBuffer = '';
 let confirmResolver = null;
-let activeStaff = localStorage.getItem(STORAGE_KEYS.activeStaff) || '';
+let autoRefreshTimer = null;
 
-// Debounced per-item quantity write buffers
+// Debounced per-item quantity batching
 const qtyDebounceTimers = {};
 const qtyBurstOrigin = {};
 const qtyPendingTargets = {};
-let autoRefreshTimer = null;
 
 /* ============================================================================
-   SAFE HTML & ATTRIBUTE ESCAPING
+   CONFIG RESOLUTION & SAFE ESCAPING
    ============================================================================ */
+function getScriptUrl() {
+    return (PRESET_CONFIG.scriptUrl || localStorage.getItem(LS_KEYS.scriptUrl) || '').trim();
+}
+
+function getGoogleClientId() {
+    return (PRESET_CONFIG.googleClientId || localStorage.getItem(LS_KEYS.clientId) || '').trim();
+}
+
 function escapeHtml(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1206,16 +1262,8 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;');
 }
 
-function normalizeServerData(raw) {
-    const fallback = getStarterData();
-    const cfg = (raw && raw.config && typeof raw.config === 'object') ? raw.config : {};
-    let roster = cfg.staffRoster;
-    if (typeof roster === 'string') {
-        try { roster = JSON.parse(roster); } catch { roster = []; }
-    }
-    if (!Array.isArray(roster)) roster = ['AG', 'JD', 'KM'];
-    roster = roster.map(r => (typeof r === 'object' && r !== null ? String(r.initials || '') : String(r))).filter(Boolean);
-
+function normalizeData(raw) {
+    const starter = getStarterData();
     const inventory = Array.isArray(raw?.inventory) ? raw.inventory.map(i => ({
         id: String(i.id),
         name: String(i.name || ''),
@@ -1224,9 +1272,9 @@ function normalizeServerData(raw) {
         qty: Math.max(0, Number(i.qty) || 0),
         alertLevel: Math.max(1, Number(i.alertLevel) || 1),
         updatedAt: i.updatedAt ? String(i.updatedAt) : ''
-    })) : fallback.inventory;
+    })) : starter.inventory;
 
-    // Preserve any locally uncommitted debounced quantity taps
+    // Preserve uncommitted debounced taps
     inventory.forEach(item => {
         if (qtyPendingTargets[item.id] !== undefined) {
             item.qty = qtyPendingTargets[item.id];
@@ -1237,14 +1285,14 @@ function normalizeServerData(raw) {
         id: String(p.id),
         name: String(p.name || ''),
         frequency: String(p.frequency || 'Daily')
-    })) : fallback.procedures;
+    })) : starter.procedures;
 
     const tasks = Array.isArray(raw?.tasks) ? raw.tasks.map(t => ({
         id: String(t.id),
         procedureId: String(t.procedureId || ''),
         text: String(t.text || ''),
         done: t.done === true || String(t.done).toUpperCase() === 'TRUE'
-    })) : fallback.tasks;
+    })) : starter.tasks;
 
     const logs = Array.isArray(raw?.logs) ? raw.logs.map(l => ({
         id: String(l.id || Date.now()),
@@ -1255,16 +1303,15 @@ function normalizeServerData(raw) {
         details: String(l.details || '')
     })) : [];
 
-    return {
-        inventory,
-        procedures,
-        tasks,
-        logs,
-        config: {
-            staffRoster: roster,
-            adminPin: cfg.adminPin ? String(cfg.adminPin) : ''
-        }
-    };
+    const users = Array.isArray(raw?.users) ? raw.users.map(u => ({
+        email: String(u.email || '').toLowerCase(),
+        name: String(u.name || ''),
+        initials: String(u.initials || '').toUpperCase(),
+        role: String(u.role || 'staff').toLowerCase() === 'admin' ? 'admin' : 'staff',
+        active: u.active !== false && String(u.active).toUpperCase() !== 'FALSE'
+    })) : starter.users;
+
+    return { inventory, procedures, tasks, logs, users };
 }
 
 function inferLogType(log) {
@@ -1275,88 +1322,76 @@ function inferLogType(log) {
 }
 
 /* ============================================================================
-   GOOGLE APPS SCRIPT CLOUD BRIDGE (CORS-SAFE) & LOCAL DEMO PERSISTENCE
+   GOOGLE APPS SCRIPT API CLIENT (CORS-SAFE POST)
    ============================================================================ */
-function saveCloudConfig() {
-    localStorage.setItem(STORAGE_KEYS.cloudConfig, JSON.stringify(cloudConfig));
-}
-
-function saveLocalDemoState() {
-    localStorage.setItem(STORAGE_KEYS.localData, JSON.stringify(state));
-}
-
-function loadLocalDemoState() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEYS.localData);
-        if (saved) return normalizeServerData(JSON.parse(saved));
-    } catch (_) {}
-    return getStarterData();
-}
-
-async function cloudGet(action, urlOverride = null, codeOverride = null) {
-    const url = (urlOverride ?? cloudConfig.scriptUrl ?? '').trim();
-    const code = (codeOverride ?? cloudConfig.accessCode ?? '').trim();
-    const res = await fetch(`${url}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(code)}`, {
-        method: 'GET',
-        redirect: 'follow'
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from Google Apps Script`);
-    const text = await res.text();
-    let json;
-    try { json = JSON.parse(text); } catch {
-        throw new Error('Unexpected response. Verify Web App URL ends in /exec and access is set to "Anyone".');
+async function apiPost(action, params = {}, { skipAuth = false } = {}) {
+    if (appMode === 'demo') {
+        localStorage.setItem(LS_KEYS.demoState, JSON.stringify(state));
+        return { ok: true, demo: true };
     }
-    if (!json.ok) throw new Error(json.error || 'Clinic backend rejected the request.');
-    return json;
-}
 
-async function cloudPost(action, params = {}) {
-    if (cloudConfig.mode !== 'cloud') {
-        saveLocalDemoState();
-        return null;
+    const url = getScriptUrl();
+    if (!url) throw new Error('Apps Script Web App URL is not configured.');
+
+    const payload = { action, ...params };
+    if (!skipAuth && sessionToken) {
+        payload.sessionToken = sessionToken;
     }
-    setSyncInFlight(+1);
+
+    if (!skipAuth) setSyncInFlight(+1);
+
     try {
-        // CRITICAL CORS RULE: text/plain;charset=utf-8 prevents preflight OPTIONS failure on Apps Script
-        const res = await fetch(cloudConfig.scriptUrl.trim(), {
+        const res = await fetch(url, {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-                code: cloudConfig.accessCode.trim(),
-                action,
-                ...params
-            })
+            body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
         const text = await res.text();
         let json;
         try { json = JSON.parse(text); } catch {
-            throw new Error('Invalid JSON response from Google Sheet backend.');
+            throw new Error('Unexpected response from Apps Script. Verify Web App URL ends in /exec and access is set to "Anyone".');
         }
-        if (!json.ok) throw new Error(json.error || 'Sync failed');
+
+        if (!json.ok) {
+            if (json.authError) {
+                forceSignOutWithError(json.error || 'Your session expired or clinic access was revoked.');
+                return null;
+            }
+            throw new Error(json.error || 'Request failed');
+        }
 
         if (json.data) {
-            state = normalizeServerData(json.data);
-            saveLocalDemoState(); // Cache locally as offline snapshot
+            state = normalizeData(json.data);
         }
-        syncStatus.lastSyncedAt = new Date();
-        syncStatus.lastError = '';
-        setSyncInFlight(-1, true);
-        renderAll();
+        if (json.user) {
+            currentUser = json.user;
+            localStorage.setItem(LS_KEYS.user, JSON.stringify(currentUser));
+        }
+        if (!skipAuth) {
+            syncStatus.lastSyncedAt = new Date();
+            syncStatus.lastError = '';
+            setSyncInFlight(-1, true);
+            renderAll();
+        }
         return json;
     } catch (err) {
-        syncStatus.lastError = err.message || 'Network error';
-        setSyncInFlight(-1, false);
-        showToast(`Sync error: ${syncStatus.lastError}`, () => cloudPost(action, params), 'Retry');
+        if (!skipAuth) {
+            syncStatus.lastError = err.message || 'Network error';
+            setSyncInFlight(-1, false);
+            showToast(`Sync error: ${syncStatus.lastError}`, () => apiPost(action, params), 'Retry');
+        } else {
+            throw err;
+        }
         return null;
     }
 }
 
 function setSyncInFlight(delta, success = true) {
     syncStatus.inFlight = Math.max(0, syncStatus.inFlight + delta);
-    if (cloudConfig.mode !== 'cloud') {
-        syncStatus.state = 'local';
+    if (appMode === 'demo') {
+        syncStatus.state = 'demo';
     } else if (syncStatus.inFlight > 0) {
         syncStatus.state = 'syncing';
     } else if (!success || syncStatus.lastError) {
@@ -1367,83 +1402,22 @@ function setSyncInFlight(delta, success = true) {
     renderSyncIndicators();
 }
 
-async function syncFromCloud({ silent = false } = {}) {
-    if (cloudConfig.mode !== 'cloud' || !cloudConfig.scriptUrl || !cloudConfig.accessCode) return;
-    setSyncInFlight(+1);
-    try {
-        const json = await cloudGet('loadAll');
-        if (json.data) {
-            state = normalizeServerData(json.data);
-            saveLocalDemoState();
-        }
-        syncStatus.lastSyncedAt = new Date();
-        syncStatus.lastError = '';
-        setSyncInFlight(-1, true);
-        renderAll();
-        if (!silent) showToast('Synced with Google Sheet');
-    } catch (err) {
-        syncStatus.lastError = err.message || 'Could not reach Google Sheet';
-        setSyncInFlight(-1, false);
-        if (!silent) showToast(`Sync failed: ${syncStatus.lastError}`, () => syncFromCloud({ silent: false }), 'Retry');
-    }
-}
-
-function startAutoRefresh() {
-    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-    autoRefreshTimer = setInterval(() => {
-        if (cloudConfig.mode !== 'cloud') return;
-        if (document.visibilityState !== 'visible') return;
-        if (syncStatus.inFlight > 0) return;
-        if (Object.keys(qtyDebounceTimers).length > 0) return;
-        if (isAnyOverlayOrInputActive()) return;
-        syncFromCloud({ silent: true });
-    }, PRESET_CONFIG.autoRefreshMs || 45000);
-}
-
-function isAnyOverlayOrInputActive() {
-    if (document.querySelector('.modal-backdrop.open, .drawer-panel.open')) return true;
-    const tag = document.activeElement?.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-}
-
-function manualRefresh() {
-    document.querySelectorAll('.refresh-svg').forEach(el => {
-        el.classList.add('spin');
-        setTimeout(() => el.classList.remove('spin'), 850);
-    });
-    if (cloudConfig.mode === 'cloud') {
-        syncFromCloud({ silent: false });
-    } else {
-        renderAll();
-        showToast('Local Demo Mode active — connect Google Sheet for live sync');
-    }
-}
-
-function handleSyncPillClick() {
-    if (syncStatus.state === 'error') {
-        syncFromCloud({ silent: false });
-    } else {
-        openConnectModal();
-    }
-}
-
 function renderSyncIndicators() {
     const pills = [
         document.getElementById('desktopSyncPill'),
-        document.getElementById('mobileSyncPill'),
-        document.getElementById('adminSyncBadge')
+        document.getElementById('mobileSyncPill')
     ].filter(Boolean);
 
-    let cls = 'local';
-    let html = `<span class="w-2 h-2 rounded-full" style="background: var(--primary);"></span><span>Local Demo</span>`;
+    let cls = 'demo';
+    let html = `<span class="w-2 h-2 rounded-full" style="background: var(--primary);"></span><span>Demo Mode</span>`;
 
-    if (cloudConfig.mode === 'cloud') {
+    if (appMode === 'live') {
         if (syncStatus.state === 'syncing') {
             cls = 'syncing';
             html = `<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Syncing...</span>`;
         } else if (syncStatus.state === 'error') {
             cls = 'error';
-            html = `<span class="w-2 h-2 rounded-full" style="background: var(--danger);"></span><span>Sync Error — Retry</span>`;
+            html = `<span class="w-2 h-2 rounded-full" style="background: var(--danger);"></span><span>Offline / Error</span>`;
         } else {
             cls = 'synced';
             html = `<span class="w-2 h-2 rounded-full" style="background: var(--success);"></span><span>Synced</span>`;
@@ -1454,177 +1428,312 @@ function renderSyncIndicators() {
         p.className = `sync-pill ${cls}` + (p.id === 'desktopSyncPill' ? ' flex-1 justify-center' : '');
         p.innerHTML = html;
     });
+}
 
-    document.getElementById('demoBanner').classList.toggle('hidden', cloudConfig.mode === 'cloud');
+function startPolling() {
+    stopPolling();
+    autoRefreshTimer = setInterval(() => {
+        if (appMode !== 'live' || !sessionToken) return;
+        if (document.visibilityState !== 'visible') return;
+        if (syncStatus.inFlight > 0) return;
+        if (Object.keys(qtyDebounceTimers).length > 0) return;
+        if (isUserTypingOrModalOpen()) return;
+        apiPost('loadAll');
+    }, 45000);
+}
+
+function stopPolling() {
+    if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+    }
+}
+
+function isUserTypingOrModalOpen() {
+    if (document.querySelector('.modal-backdrop.open, .drawer-panel.open')) return true;
+    const tag = document.activeElement?.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function manualRefresh() {
+    document.querySelectorAll('.refresh-svg').forEach(el => {
+        el.classList.add('spin');
+        setTimeout(() => el.classList.remove('spin'), 850);
+    });
+    if (appMode === 'live') {
+        apiPost('loadAll').then(res => { if (res?.ok) showToast('Synced with Google Sheet'); });
+    } else {
+        renderAll();
+        showToast('Demo Mode active — Sign in with Google for live sync');
+    }
+}
+
+function handleSyncPillClick() {
+    if (appMode === 'demo') {
+        openLiveSignIn();
+    } else if (syncStatus.state === 'error') {
+        manualRefresh();
+    } else {
+        const ts = syncStatus.lastSyncedAt ? syncStatus.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now';
+        showToast(`Connected to Gajer Google Sheet • Last synced ${ts}`);
+    }
+}
+
+/* ============================================================================
+   GOOGLE IDENTITY SERVICES ("SIGN IN WITH GOOGLE") & AUTH FLOW
+   ============================================================================ */
+function showAuthOverlay(errorMessage = '') {
+    const overlay = document.getElementById('authOverlay');
+    const errBox = document.getElementById('authErrorBanner');
+    const setupPanel = document.getElementById('connectionSetupPanel');
+
+    document.getElementById('setupScriptUrl').value = getScriptUrl();
+    document.getElementById('setupClientId').value = getGoogleClientId();
+
+    if (errorMessage) {
+        errBox.textContent = errorMessage;
+        errBox.classList.remove('hidden');
+    } else {
+        errBox.classList.add('hidden');
+    }
+
+    const hasBoth = Boolean(getScriptUrl() && getGoogleClientId());
+    setupPanel.classList.toggle('hidden', hasBoth);
+    document.getElementById('googleBtnHint').classList.toggle('hidden', hasBoth);
+
+    overlay.classList.remove('hidden');
+    initGoogleSignInButton();
+}
+
+function hideAuthOverlay() {
+    document.getElementById('authOverlay').classList.add('hidden');
+}
+
+function toggleConnectionSetup() {
+    document.getElementById('connectionSetupPanel').classList.toggle('hidden');
+}
+
+function saveConnectionSettings(e) {
+    e.preventDefault();
+    const url = document.getElementById('setupScriptUrl').value.trim();
+    const clientId = document.getElementById('setupClientId').value.trim();
+    const errBox = document.getElementById('authErrorBanner');
+
+    if (!url.startsWith('https://')) {
+        errBox.textContent = 'Apps Script Web App URL must start with https://';
+        errBox.classList.remove('hidden');
+        return;
+    }
+    if (!clientId.includes('.apps.googleusercontent.com')) {
+        errBox.textContent = 'Google OAuth Client ID should end in .apps.googleusercontent.com';
+        errBox.classList.remove('hidden');
+        return;
+    }
+
+    localStorage.setItem(LS_KEYS.scriptUrl, url);
+    localStorage.setItem(LS_KEYS.clientId, clientId);
+    errBox.classList.add('hidden');
+    document.getElementById('connectionSetupPanel').classList.add('hidden');
+    document.getElementById('googleBtnHint').classList.add('hidden');
+    showToast('Connection settings saved');
+    initGoogleSignInButton();
+}
+
+function initGoogleSignInButton(attempt = 0) {
+    const container = document.getElementById('googleSignInBtn');
+    const clientId = getGoogleClientId();
+    const scriptUrl = getScriptUrl();
+
+    container.innerHTML = '';
+    if (!clientId || !scriptUrl) return;
+
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+        try {
+            window.google.accounts.id.initialize({
+                client_id: clientId,
+                callback: handleGoogleCredential,
+                auto_select: false
+            });
+            window.google.accounts.id.renderButton(container, {
+                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
+                size: 'large',
+                shape: 'pill',
+                text: 'signin_with',
+                width: 280
+            });
+        } catch (err) {
+            container.innerHTML = `<div class="text-xs text-muted">Could not initialize Google Sign-In. Check your Client ID.</div>`;
+        }
+    } else if (attempt < 25) {
+        setTimeout(() => initGoogleSignInButton(attempt + 1), 250);
+    } else {
+        container.innerHTML = `<div class="text-xs text-muted">Google Sign-In library could not load. Check your network connection.</div>`;
+    }
+}
+
+async function handleGoogleCredential(response) {
+    if (!response || !response.credential) return;
+    const errBox = document.getElementById('authErrorBanner');
+    const verifying = document.getElementById('authVerifyingBox');
+
+    errBox.classList.add('hidden');
+    verifying.classList.remove('hidden');
+
+    try {
+        const json = await apiPost('googleLogin', { idToken: response.credential }, { skipAuth: true });
+        if (!json || !json.ok || !json.sessionToken || !json.user) {
+            throw new Error(json?.error || 'Your Google account is not on the authorized clinic list. Ask an admin to add you.');
+        }
+
+        appMode = 'live';
+        sessionToken = json.sessionToken;
+        currentUser = json.user;
+        localStorage.setItem(LS_KEYS.sessionToken, sessionToken);
+        localStorage.setItem(LS_KEYS.user, JSON.stringify(currentUser));
+
+        if (json.data) {
+            state = normalizeData(json.data);
+        }
+
+        syncStatus.lastSyncedAt = new Date();
+        syncStatus.lastError = '';
+        syncStatus.state = 'synced';
+
+        hideAuthOverlay();
+        startPolling();
+        renderAll();
+        showToast(`Welcome back, ${currentUser.name || currentUser.initials}`);
+    } catch (err) {
+        errBox.textContent = err.message || 'Sign-in failed. Please verify your account is authorized.';
+        errBox.classList.remove('hidden');
+    } finally {
+        verifying.classList.add('hidden');
+    }
+}
+
+function forceSignOutWithError(message) {
+    stopPolling();
+    appMode = 'unauthenticated';
+    sessionToken = null;
+    currentUser = null;
+    localStorage.removeItem(LS_KEYS.sessionToken);
+    localStorage.removeItem(LS_KEYS.user);
+    showAuthOverlay(message);
+}
+
+async function handleSignOut() {
+    if (appMode === 'live' && sessionToken) {
+        try { await apiPost('signOut', { sessionToken }, { skipAuth: true }); } catch (_) {}
+    }
+    stopPolling();
+    appMode = 'unauthenticated';
+    sessionToken = null;
+    currentUser = null;
+    localStorage.removeItem(LS_KEYS.sessionToken);
+    localStorage.removeItem(LS_KEYS.user);
+    if (window.google?.accounts?.id) {
+        try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
+    }
+    switchView('dashboard');
+    showAuthOverlay('');
+}
+
+/* ============================================================================
+   LOCAL DEMO MODE (WITH ADMIN / STAFF ROLE SWITCHER)
+   ============================================================================ */
+function enterDemoMode(role = 'admin') {
+    stopPolling();
+    appMode = 'demo';
+    sessionToken = null;
+    syncStatus.state = 'demo';
+
+    try {
+        const saved = localStorage.getItem(LS_KEYS.demoState);
+        state = saved ? normalizeData(JSON.parse(saved)) : getStarterData();
+    } catch {
+        state = getStarterData();
+    }
+
+    setDemoUserByRole(role);
+    hideAuthOverlay();
+    renderAll();
+    showToast(`Entered Local Demo Mode (${role === 'admin' ? 'Admin' : 'Staff'})`);
+}
+
+function setDemoUserByRole(role) {
+    if (role === 'admin') {
+        currentUser = { email: 'admin@gajerpractice.com', name: 'Dr. Gajer', initials: 'AG', role: 'admin', picture: '' };
+    } else {
+        currentUser = { email: 'staff@gajerpractice.com', name: 'Clinic Staff', initials: 'CS', role: 'staff', picture: '' };
+    }
+}
+
+function switchDemoRole(role) {
+    if (appMode !== 'demo') return;
+    setDemoUserByRole(role);
+    if (role !== 'admin' && currentView === 'admin') {
+        switchView('dashboard');
+    }
+    renderAll();
+    showToast(`Switched Demo Role to ${role === 'admin' ? 'Admin' : 'Staff'}`);
+}
+
+function openLiveSignIn() {
+    appMode = 'unauthenticated';
+    currentUser = null;
+    showAuthOverlay('');
 }
 
 /* ============================================================================
    INITIALIZATION
    ============================================================================ */
 async function init() {
-    // Load Theme
-    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
+    const savedTheme = localStorage.getItem(LS_KEYS.theme) || 'light';
     applyTheme(savedTheme);
-
-    // Load Cloud Connection Config
-    let hadSavedConfig = false;
-    try {
-        const raw = localStorage.getItem(STORAGE_KEYS.cloudConfig);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            cloudConfig = {
-                mode: parsed.mode === 'cloud' ? 'cloud' : 'local',
-                scriptUrl: parsed.scriptUrl || PRESET_CONFIG.scriptUrl || '',
-                accessCode: parsed.accessCode || ''
-            };
-            hadSavedConfig = true;
-        }
-    } catch (_) {}
-
-    // Always load local cache/starter first so UI paints instantaneously
-    state = loadLocalDemoState();
     updateClock();
     setInterval(updateClock, 30000);
-    renderSyncIndicators();
-    renderAll();
-    startAutoRefresh();
 
-    // Determine initial connection behavior
-    if (cloudConfig.mode === 'cloud' && cloudConfig.scriptUrl && cloudConfig.accessCode) {
-        await syncFromCloud({ silent: true });
-    } else if (PRESET_CONFIG.scriptUrl && !cloudConfig.accessCode) {
-        openConnectModal();
-    } else if (!hadSavedConfig) {
-        openConnectModal();
+    // Check for saved live session
+    const savedToken = localStorage.getItem(LS_KEYS.sessionToken);
+    const savedUserRaw = localStorage.getItem(LS_KEYS.user);
+
+    if (savedToken && savedUserRaw && getScriptUrl()) {
+        try {
+            sessionToken = savedToken;
+            currentUser = JSON.parse(savedUserRaw);
+            appMode = 'live';
+            hideAuthOverlay();
+            renderAll();
+            startPolling();
+            await apiPost('loadAll');
+            return;
+        } catch (_) {
+            localStorage.removeItem(LS_KEYS.sessionToken);
+            localStorage.removeItem(LS_KEYS.user);
+        }
     }
+
+    showAuthOverlay('');
 }
 
 function renderAll() {
+    if (!currentUser) return;
     renderSyncIndicators();
+    renderUserChrome();
     updateNavBadges();
-    renderActiveStaffSelectors();
     renderDashboard();
     renderInventory();
     renderChecklists();
     renderLogs();
-    renderAdminUI();
+    if (currentUser.role === 'admin') renderAdminUI();
 }
 
 /* ============================================================================
-   CONNECT TO CLINIC SHEET MODAL
-   ============================================================================ */
-function openConnectModal() {
-    const urlInput = document.getElementById('connectUrlInput');
-    const codeInput = document.getElementById('connectCodeInput');
-    const urlGroup = document.getElementById('connectUrlGroup');
-    const presetNotice = document.getElementById('presetUrlNotice');
-    const errBox = document.getElementById('connectErrorMsg');
-
-    errBox.classList.add('hidden');
-    const effectiveUrl = PRESET_CONFIG.scriptUrl || cloudConfig.scriptUrl || '';
-    urlInput.value = effectiveUrl;
-    codeInput.value = cloudConfig.accessCode || '';
-    codeInput.type = 'password';
-    document.getElementById('toggleCodeVisBtn').textContent = 'Show';
-
-    if (PRESET_CONFIG.scriptUrl && !cloudConfig.accessCode) {
-        urlGroup.classList.add('hidden');
-        presetNotice.classList.remove('hidden');
-    } else {
-        urlGroup.classList.remove('hidden');
-        presetNotice.classList.add('hidden');
-    }
-
-    document.getElementById('connectModal').classList.add('open');
-}
-
-function closeConnectModal() {
-    document.getElementById('connectModal').classList.remove('open');
-}
-
-function toggleConnectCodeVisibility() {
-    const inp = document.getElementById('connectCodeInput');
-    const btn = document.getElementById('toggleCodeVisBtn');
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    btn.textContent = show ? 'Hide' : 'Show';
-}
-
-async function handleConnectSubmit(e) {
-    e.preventDefault();
-    const url = (PRESET_CONFIG.scriptUrl || document.getElementById('connectUrlInput').value || '').trim();
-    const code = document.getElementById('connectCodeInput').value.trim();
-    const errBox = document.getElementById('connectErrorMsg');
-    const submitBtn = document.getElementById('connectSubmitBtn');
-
-    errBox.classList.add('hidden');
-    if (!url || !url.startsWith('https://')) {
-        errBox.textContent = 'Please enter a valid Google Apps Script Web App URL starting with https://';
-        errBox.classList.remove('hidden');
-        return;
-    }
-    if (!code) {
-        errBox.textContent = 'Please enter your Clinic Access Code.';
-        errBox.classList.remove('hidden');
-        return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Connecting...';
-    try {
-        const json = await cloudGet('loadAll', url, code);
-        cloudConfig = { mode: 'cloud', scriptUrl: url, accessCode: code };
-        saveCloudConfig();
-        if (json.data) {
-            state = normalizeServerData(json.data);
-            saveLocalDemoState();
-        }
-        syncStatus.lastSyncedAt = new Date();
-        syncStatus.lastError = '';
-        syncStatus.state = 'synced';
-        closeConnectModal();
-        renderAll();
-        showToast('✓ Connected to Gajer Clinic Google Sheet');
-    } catch (err) {
-        errBox.textContent = err.message || 'Could not connect. Check the URL and Access Code.';
-        errBox.classList.remove('hidden');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Connect & Sync';
-    }
-}
-
-function continueLocalDemo() {
-    cloudConfig.mode = 'local';
-    saveCloudConfig();
-    syncStatus.state = 'local';
-    syncStatus.lastError = '';
-    state = loadLocalDemoState();
-    saveLocalDemoState();
-    closeConnectModal();
-    renderAll();
-    showToast('Running in Local Demo Mode');
-}
-
-async function testCloudConnection() {
-    if (cloudConfig.mode !== 'cloud' || !cloudConfig.scriptUrl) {
-        openConnectModal();
-        return;
-    }
-    try {
-        await cloudGet('ping');
-        showToast('✓ Connection verified — Google Sheet is reachable');
-    } catch (err) {
-        showToast(`Connection test failed: ${err.message}`);
-    }
-}
-
-/* ============================================================================
-   THEME, CLOCK, ACTIVE STAFF & NAVIGATION
+   THEME, CLOCK, USER PROFILE CHROME & NAVIGATION
    ============================================================================ */
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_KEYS.theme, theme);
+    localStorage.setItem(LS_KEYS.theme, theme);
     const isDark = theme === 'dark';
     const sunSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
     const moonSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -1647,27 +1756,66 @@ function updateClock() {
     document.getElementById('dashboardDateSubtitle').textContent = longDate;
 }
 
-function setActiveStaff(initials) {
-    activeStaff = initials;
-    localStorage.setItem(STORAGE_KEYS.activeStaff, activeStaff);
+function renderUserChrome() {
+    const isAdmin = currentUser.role === 'admin';
+    const roleLabel = isAdmin ? 'Admin' : 'Staff';
+    const roleBg = isAdmin ? 'var(--accent-soft)' : 'var(--primary-soft)';
+    const roleColor = isAdmin ? 'var(--warning)' : 'var(--primary)';
+
+    // Role-based Admin tab visibility
+    document.getElementById('desktopAdminNavBtn').classList.toggle('hidden', !isAdmin);
+    document.getElementById('mobileAdminNavBtn').classList.toggle('hidden', !isAdmin);
+    if (!isAdmin && currentView === 'admin') {
+        switchView('dashboard');
+    }
+
+    // Demo banner & role switcher state
+    document.getElementById('demoModeBanner').classList.toggle('hidden', appMode !== 'demo');
+    const adminDemoBtn = document.getElementById('demoRoleAdminBtn');
+    const staffDemoBtn = document.getElementById('demoRoleStaffBtn');
+    adminDemoBtn.style.background = isAdmin ? 'var(--primary)' : 'transparent';
+    adminDemoBtn.style.color = isAdmin ? 'var(--btn-primary-text)' : 'var(--text-muted)';
+    staffDemoBtn.style.background = !isAdmin ? 'var(--primary)' : 'transparent';
+    staffDemoBtn.style.color = !isAdmin ? 'var(--btn-primary-text)' : 'var(--text-muted)';
+
+    // Avatar helper
+    const avatarHtml = currentUser.picture
+        ? `<img src="${escapeHtml(currentUser.picture)}" alt="${escapeHtml(currentUser.initials)}" class="w-full h-full object-cover" onerror="this.remove()">`
+        : escapeHtml(currentUser.initials || 'U');
+
+    document.getElementById('desktopUserAvatar').innerHTML = avatarHtml;
+    document.getElementById('mobileAvatarBtn').innerHTML = avatarHtml;
+
+    document.getElementById('desktopUserName').textContent = currentUser.name || currentUser.initials;
+    document.getElementById('desktopUserEmail').textContent = currentUser.email || '';
+    const dBadge = document.getElementById('desktopUserRoleBadge');
+    dBadge.textContent = roleLabel;
+    dBadge.style.background = roleBg;
+    dBadge.style.color = roleColor;
+
+    document.getElementById('mobileMenuName').textContent = currentUser.name || currentUser.initials;
+    document.getElementById('mobileMenuEmail').textContent = currentUser.email || '';
+    const mBadge = document.getElementById('mobileMenuRole');
+    mBadge.textContent = roleLabel;
+    mBadge.style.background = roleBg;
+    mBadge.style.color = roleColor;
 }
 
-function renderActiveStaffSelectors() {
-    const sel = document.getElementById('desktopActiveStaff');
-    if (!sel) return;
-    const roster = state.config.staffRoster || [];
-    sel.innerHTML = `<option value="">Unselected (STAFF)</option>` +
-        roster.map(ini => `<option value="${escapeHtml(ini)}" ${activeStaff === ini ? 'selected' : ''}>${escapeHtml(ini)}</option>`).join('');
+function toggleMobileUserMenu() {
+    document.getElementById('mobileUserMenu').classList.toggle('hidden');
 }
 
 function switchView(viewId) {
+    if (viewId === 'admin' && currentUser?.role !== 'admin') {
+        viewId = 'dashboard';
+    }
     currentView = viewId;
     document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
     document.getElementById(`view-${viewId}`).classList.add('active');
     document.querySelectorAll('[data-view]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === viewId);
     });
-    if (viewId === 'admin') checkAdminLockState();
+    document.getElementById('mobileUserMenu')?.classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1689,8 +1837,6 @@ function updateNavBadges() {
     chkDesk.textContent = pendingProcs;
     chkDesk.classList.toggle('hidden', pendingProcs === 0);
     document.getElementById('badge-chk-mobile').classList.toggle('hidden', pendingProcs === 0);
-
-    document.getElementById('adminLockIndicator').classList.toggle('hidden', !state.config.adminPin);
 }
 
 /* ============================================================================
@@ -1736,12 +1882,22 @@ function closeConfirmModal(result) {
 }
 
 /* ============================================================================
-   1. DASHBOARD VIEW
+   1. COMMAND DASHBOARD
    ============================================================================ */
 function renderDashboard() {
+    const firstName = (currentUser.name || currentUser.initials || 'Team').split(' ')[0];
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
+    document.getElementById('dashboardGreeting').textContent = `${greet}, ${firstName}`;
+    document.getElementById('dashUserBadge').textContent = `${currentUser.initials} • ${currentUser.role === 'admin' ? 'Admin' : 'Staff'}`;
+    document.getElementById('dashSigningInitials').textContent = currentUser.initials;
+
     const alertItems = state.inventory.filter(i => i.qty <= i.alertLevel);
     const emptyCount = alertItems.filter(i => i.qty === 0).length;
-    const pendingProcs = state.procedures.filter(p => !isLoggedToday(p.name)).length;
+
+    const totalTasks = state.tasks.length;
+    const doneTasks = state.tasks.filter(t => t.done).length;
+    const pctTasks = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
     const auditLogs = state.logs
         .filter(l => inferLogType(l) === 'Audit' || l.task === 'Inventory Audit')
@@ -1761,8 +1917,8 @@ function renderDashboard() {
         kpiAlertCard.style.borderColor = 'var(--border)';
     }
 
-    document.getElementById('kpiPendingProcs').textContent = pendingProcs;
-    document.getElementById('kpiPendingProcsSub').textContent = `${state.procedures.length - pendingProcs} of ${state.procedures.length} logged today`;
+    document.getElementById('kpiChecklistPct').textContent = `${pctTasks}%`;
+    document.getElementById('kpiChecklistSub').textContent = `${doneTasks} / ${totalTasks} tasks checked`;
 
     if (auditLogs.length > 0) {
         const d = new Date(auditLogs[0].timestamp);
@@ -1778,16 +1934,7 @@ function renderDashboard() {
         document.getElementById('dashLastAuditText').textContent = 'No inventory audit has been logged yet.';
     }
 
-    // Staff Roster Quick Chips for Audit
-    const roster = state.config.staffRoster || [];
-    document.getElementById('dashStaffChips').innerHTML = roster.map(ini => `
-        <button type="button" class="pill" style="min-height: 32px; padding: 0.25rem 0.65rem; font-size: 0.75rem;"
-                data-ini="${escapeHtml(ini)}" onclick="fillInitialsInput('dashAuditInitials', this.dataset.ini)">
-            ${escapeHtml(ini)}
-        </button>
-    `).join('');
-
-    // Needs Attention Card
+    // Needs Attention
     const attList = document.getElementById('dashAttentionList');
     if (alertItems.length === 0) {
         attList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">✓ All clinic supplies are adequately stocked.</div>`;
@@ -1808,7 +1955,7 @@ function renderDashboard() {
         }).join('');
     }
 
-    // Today's Procedures Overview
+    // Today's Procedures
     const procList = document.getElementById('dashProceduresList');
     if (state.procedures.length === 0) {
         procList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">No procedures configured yet.</div>`;
@@ -1818,69 +1965,42 @@ function renderDashboard() {
             const doneCount = pTasks.filter(t => t.done).length;
             const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
             const loggedToday = isLoggedToday(proc.name);
-            const lastLog = [...state.logs]
-                .filter(l => l.task === proc.name)
-                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
-            const lastStr = lastLog
-                ? `${new Date(lastLog.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })} ${new Date(lastLog.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${escapeHtml(lastLog.initials)})`
-                : 'Not logged yet';
-
             return `
             <div class="p-3.5 rounded-xl border border-warm bg-tint cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="font-semibold text-sm text-main truncate">${escapeHtml(proc.name)}</span>
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0"
                           style="background: ${loggedToday ? 'var(--success-soft)' : 'var(--accent-soft)'}; color: ${loggedToday ? 'var(--success)' : 'var(--warning)'};">
-                        ${loggedToday ? '✓ Done Today' : escapeHtml(proc.frequency || 'Daily')}
+                        ${loggedToday ? '✓ Logged Today' : escapeHtml(proc.frequency || 'Daily')}
                     </span>
                 </div>
-                <div class="w-full h-2 rounded-full overflow-hidden mb-2" style="background: var(--border);">
+                <div class="w-full h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border);">
                     <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${pct === 100 ? 'var(--success)' : 'var(--primary)'};"></div>
                 </div>
-                <div class="flex justify-between text-xs text-muted gap-2">
-                    <span>${doneCount} / ${pTasks.length} tasks checked</span>
-                    <span class="truncate">Last: ${lastStr}</span>
-                </div>
+                <div class="text-xs text-muted">${doneCount} / ${pTasks.length} done</div>
             </div>`;
         }).join('');
     }
 }
 
-function fillInitialsInput(inputId, initials) {
-    const el = document.getElementById(inputId);
-    if (el) {
-        el.value = initials;
-        setActiveStaff(initials);
-        renderActiveStaffSelectors();
-    }
-}
-
-function submitInventoryAudit(e, inputId) {
-    e.preventDefault();
-    const input = document.getElementById(inputId);
-    const initials = input.value.trim().toUpperCase();
-    if (!initials) { input.focus(); return; }
-
-    setActiveStaff(initials);
+function submitQuickInventoryAudit() {
     const lowCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
     const logEntry = {
         id: String(Date.now()),
         timestamp: new Date().toISOString(),
-        initials,
+        initials: currentUser.initials,
         type: 'Audit',
         task: 'Inventory Audit',
         details: `${state.inventory.length} items verified (${lowCount} low/empty)`
     };
-
     state.logs.unshift(logEntry);
-    input.value = '';
     renderAll();
-    showToast(`✓ Inventory Audit signed off by ${initials}`);
-    cloudPost('appendLog', { logEntry });
+    showToast(`✓ Inventory Audit logged as ${currentUser.initials}`);
+    apiPost('appendLog', { logEntry });
 }
 
 /* ============================================================================
-   2. INVENTORY MANAGEMENT (OPTIMISTIC UI + 900MS DEBOUNCED SYNC)
+   2. INVENTORY MANAGEMENT (OPTIMISTIC UI + 900MS DEBOUNCED BATCHING)
    ============================================================================ */
 function setInvFilter(filter) {
     invFilter = filter;
@@ -1894,7 +2014,6 @@ function sortTable(col) {
 }
 
 function renderInventory() {
-    // Dynamic status & tag pills
     const tags = [...new Set(state.inventory.map(i => i.tag).filter(Boolean))].sort();
     const pills = [
         { id: 'all', label: 'All' },
@@ -2012,9 +2131,7 @@ function adjustItemQty(id, delta) {
     if (!item) return;
 
     const key = String(item.id);
-    if (qtyBurstOrigin[key] === undefined) {
-        qtyBurstOrigin[key] = item.qty;
-    }
+    if (qtyBurstOrigin[key] === undefined) qtyBurstOrigin[key] = item.qty;
 
     const nextQty = Math.max(0, item.qty + delta);
     if (nextQty === item.qty) return;
@@ -2022,11 +2139,8 @@ function adjustItemQty(id, delta) {
     item.qty = nextQty;
     item.updatedAt = new Date().toISOString();
     qtyPendingTargets[key] = nextQty;
-
-    // Immediate Optimistic UI update
     renderAll();
 
-    // Debounce cloud write by 900ms per item
     clearTimeout(qtyDebounceTimers[key]);
     qtyDebounceTimers[key] = setTimeout(() => {
         const startQty = qtyBurstOrigin[key];
@@ -2042,33 +2156,15 @@ function adjustItemQty(id, delta) {
         const logEntry = {
             id: String(Date.now()),
             timestamp: new Date().toISOString(),
-            initials: activeStaff || 'STAFF',
+            initials: currentUser.initials,
             type: 'Inventory',
             task: `${item.name} (${sign} ${item.unit || 'units'})`,
-            details: `Stock adjusted from ${startQty} to ${finalQty} ${item.unit || ''}`.trim()
+            details: `Adjusted from ${startQty} to ${finalQty} ${item.unit || ''}`.trim()
         };
 
         state.logs.unshift(logEntry);
         renderAll();
-
-        showToast(`${item.name}: ${startQty} → ${finalQty} ${item.unit}`, () => {
-            item.qty = startQty;
-            renderAll();
-            const revertLog = {
-                id: String(Date.now()),
-                timestamp: new Date().toISOString(),
-                initials: activeStaff || 'STAFF',
-                type: 'Inventory',
-                task: `Undo: ${item.name} → ${startQty} ${item.unit}`,
-                details: `Reverted from ${finalQty} to ${startQty}`
-            };
-            state.logs.unshift(revertLog);
-            cloudPost('adjustQty', { id: item.id, qty: startQty, logEntry: revertLog });
-            if (cloudConfig.mode !== 'cloud') saveLocalDemoState();
-            renderAll();
-        }, 'Undo');
-
-        cloudPost('adjustQty', { id: item.id, qty: finalQty, logEntry });
+        apiPost('adjustQty', { id: item.id, qty: finalQty, logEntry });
     }, 900);
 }
 
@@ -2121,25 +2217,23 @@ function saveDrawerItem(e) {
         state.inventory.push(item);
         showToast(`Added "${item.name}"`);
     }
-
     closeItemDrawer();
     renderAll();
-    cloudPost('upsertInventoryItem', { item });
+    apiPost('upsertInventoryItem', { item });
 }
 
 function deleteItem(id) {
     const idx = state.inventory.findIndex(i => String(i.id) === String(id));
     if (idx === -1) return;
     const removed = { ...state.inventory[idx] };
-
     state.inventory.splice(idx, 1);
     renderAll();
-    cloudPost('deleteInventoryItem', { id: removed.id });
+    apiPost('deleteInventoryItem', { id: removed.id });
 
     showToast(`Deleted "${removed.name}"`, () => {
         state.inventory.splice(idx, 0, removed);
         renderAll();
-        cloudPost('upsertInventoryItem', { item: removed });
+        apiPost('upsertInventoryItem', { item: removed });
     }, 'Undo');
 }
 
@@ -2160,9 +2254,7 @@ function openRestockModal() {
                     <div class="font-semibold text-sm text-main truncate">${escapeHtml(i.name)}</div>
                     <div class="text-xs text-muted mt-0.5">Stock: <strong>${i.qty}</strong> ${escapeHtml(i.unit)} • Alert: ${i.alertLevel} • ${escapeHtml(i.tag)}</div>
                 </div>
-                <div class="text-right shrink-0">
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--primary-soft); color: var(--primary);">Order ${suggested} ${escapeHtml(i.unit)}</span>
-                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background: var(--primary-soft); color: var(--primary);">Order ${suggested} ${escapeHtml(i.unit)}</span>
             </div>`;
         }).join('') + `</div>`;
     }
@@ -2207,11 +2299,10 @@ function exportRestockCSV() {
 function renderChecklists() {
     const container = document.getElementById('proceduresContainer');
     if (state.procedures.length === 0) {
-        container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No procedure cards yet. Add one in Admin Settings.</div>`;
+        container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No procedure cards yet.</div>`;
         return;
     }
 
-    const roster = state.config.staffRoster || [];
     container.innerHTML = state.procedures.map(proc => {
         const pTasks = state.tasks.filter(t => String(t.procedureId) === String(proc.id));
         const doneCount = pTasks.filter(t => t.done).length;
@@ -2226,7 +2317,7 @@ function renderChecklists() {
             : 'Not logged yet';
 
         const tasksHtml = pTasks.length === 0
-            ? `<p class="text-sm text-muted italic py-3">No tasks assigned yet. Add tasks in Admin Settings.</p>`
+            ? `<p class="text-sm text-muted italic py-3">No tasks assigned yet.</p>`
             : pTasks.map(t => `
                 <li class="flex items-start gap-3 py-3 border-b border-warm last:border-b-0">
                     <input type="checkbox" id="chk_${escapeHtml(t.id)}" class="custom-check mt-0.5"
@@ -2234,14 +2325,6 @@ function renderChecklists() {
                     <label for="chk_${escapeHtml(t.id)}" class="text-sm leading-snug cursor-pointer flex-1 select-none ${t.done ? 'line-through text-muted' : 'text-main'}">${escapeHtml(t.text)}</label>
                 </li>
             `).join('');
-
-        const chipsHtml = allDone ? roster.map(ini => `
-            <button type="button" class="pill" style="min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.72rem;"
-                    data-target="initials_${escapeHtml(proc.id)}" data-ini="${escapeHtml(ini)}"
-                    onclick="fillInitialsInput(this.dataset.target, this.dataset.ini)">
-                ${escapeHtml(ini)}
-            </button>
-        `).join('') : '';
 
         return `
         <div id="card_${escapeHtml(proc.id)}" class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col justify-between" style="border-top: 4px solid var(--accent);">
@@ -2254,19 +2337,17 @@ function renderChecklists() {
                     <div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background: var(--surface-tint);">
                         <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${allDone ? 'var(--success)' : 'var(--primary)'};"></div>
                     </div>
-                    <span class="text-xs font-bold text-muted shrink-0">${doneCount} / ${pTasks.length} completed</span>
+                    <span class="text-xs font-bold text-muted shrink-0">${doneCount} / ${pTasks.length}</span>
                 </div>
                 <ul class="list-none p-0 m-0">${tasksHtml}</ul>
             </div>
 
-            <div class="mt-5 pt-4 border-t border-dashed border-warm flex flex-col gap-3">
+            <div class="mt-5 pt-4 border-t border-dashed border-warm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="text-xs text-muted">${lastLogHtml}</div>
-                <form data-procid="${escapeHtml(proc.id)}" onsubmit="completeProcedure(event, this.dataset.procid)" class="flex flex-wrap items-center gap-2">
-                    ${chipsHtml ? `<div class="flex flex-wrap gap-1 w-full sm:w-auto">${chipsHtml}</div>` : ''}
-                    <input type="text" id="initials_${escapeHtml(proc.id)}" class="input-field uppercase" placeholder="Initials" required maxlength="6"
-                           style="width: 96px;" ${allDone ? '' : 'disabled'}>
-                    <button type="submit" class="btn btn-primary ml-auto" ${allDone ? '' : 'disabled'}>Sign Off &amp; Log</button>
-                </form>
+                <button type="button" class="btn btn-primary shrink-0" ${allDone ? '' : 'disabled'}
+                        data-procid="${escapeHtml(proc.id)}" onclick="completeProcedure(this.dataset.procid)">
+                    Sign Off as ${escapeHtml(currentUser.initials)}
+                </button>
             </div>
         </div>`;
     }).join('');
@@ -2277,24 +2358,18 @@ function toggleTask(id) {
     if (!task) return;
     task.done = !task.done;
     renderAll();
-    cloudPost('toggleTask', { id: task.id, done: task.done });
+    apiPost('toggleTask', { id: task.id, done: task.done });
 }
 
-function completeProcedure(e, procId) {
-    e.preventDefault();
+function completeProcedure(procId) {
     const proc = state.procedures.find(p => String(p.id) === String(procId));
     const pTasks = state.tasks.filter(t => String(t.procedureId) === String(procId));
     if (!proc || pTasks.length === 0 || !pTasks.every(t => t.done)) return;
 
-    const input = document.getElementById(`initials_${procId}`);
-    const initials = input.value.trim().toUpperCase();
-    if (!initials) { input.focus(); return; }
-
-    setActiveStaff(initials);
     const logEntry = {
         id: String(Date.now()),
         timestamp: new Date().toISOString(),
-        initials,
+        initials: currentUser.initials,
         type: 'Procedure',
         task: proc.name,
         details: `Completed all ${pTasks.length} tasks (${proc.frequency || 'Daily'})`
@@ -2309,12 +2384,12 @@ function completeProcedure(e, procId) {
         card.classList.add('celebrate-shimmer');
         setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
     }
-    showToast(`✓ Signed off "${proc.name}" (${initials})`);
-    cloudPost('completeProcedure', { procedureId: proc.id, logEntry });
+    showToast(`✓ Signed off "${proc.name}" as ${currentUser.initials}`);
+    apiPost('completeProcedure', { procedureId: proc.id, logEntry });
 }
 
 /* ============================================================================
-   4. LOGSHEET VIEW
+   4. ACTIVITY LOGSHEET
    ============================================================================ */
 function setLogFilter(type) {
     logFilter = type;
@@ -2325,23 +2400,12 @@ function setLogFilter(type) {
 }
 
 function renderLogs() {
-    // Populate staff filter dropdown cleanly
-    const staffSel = document.getElementById('logStaffFilter');
-    const prevStaff = staffSel.value || 'all';
-    const staffSet = [...new Set([...(state.config.staffRoster || []), ...state.logs.map(l => l.initials).filter(Boolean)])].sort();
-    staffSel.innerHTML = `<option value="all">All Staff</option>` +
-        staffSet.map(ini => `<option value="${escapeHtml(ini)}">${escapeHtml(ini)}</option>`).join('');
-    staffSel.value = staffSet.includes(prevStaff) ? prevStaff : 'all';
-
     const q = (document.getElementById('logSearch')?.value || '').trim().toLowerCase();
-    const selectedStaff = staffSel.value;
-
     const sorted = [...state.logs]
         .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
         .filter(log => {
             const type = inferLogType(log);
             if (logFilter !== 'all' && type !== logFilter) return false;
-            if (selectedStaff !== 'all' && log.initials !== selectedStaff) return false;
             if (q && !`${log.initials} ${log.task} ${log.details} ${type}`.toLowerCase().includes(q)) return false;
             return true;
         });
@@ -2400,80 +2464,51 @@ function renderLogs() {
 }
 
 /* ============================================================================
-   5. ADMIN SETTINGS & OPTIONAL MANAGER PIN LOCK
+   5. ADMIN SETTINGS (ADMIN ROLE ONLY)
    ============================================================================ */
-function checkAdminLockState() {
-    const hasPin = Boolean(state.config.adminPin && String(state.config.adminPin).length === 4);
-    const locked = hasPin && !adminUnlocked;
-    document.getElementById('adminPinOverlay').classList.toggle('hidden', !locked);
-    document.getElementById('adminContent').classList.toggle('hidden', locked);
-    document.getElementById('lockAdminBtn').classList.toggle('hidden', !hasPin);
-    if (locked) clearPinEntry();
-}
-
-function enterPinDigit(digit) {
-    if (pinBuffer.length >= 4) return;
-    pinBuffer += digit;
-    updatePinDots();
-    document.getElementById('pinErrorMsg').classList.add('hidden');
-    if (pinBuffer.length === 4) {
-        if (pinBuffer === String(state.config.adminPin)) {
-            adminUnlocked = true;
-            checkAdminLockState();
-        } else {
-            document.getElementById('pinErrorMsg').classList.remove('hidden');
-            setTimeout(clearPinEntry, 450);
-        }
-    }
-}
-
-function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-function clearPinEntry() { pinBuffer = ''; updatePinDots(); }
-function updatePinDots() {
-    document.querySelectorAll('#pinDots span').forEach((dot, idx) => {
-        dot.style.background = idx < pinBuffer.length ? 'var(--primary)' : 'transparent';
-        dot.style.borderColor = idx < pinBuffer.length ? 'var(--primary)' : 'var(--border)';
-    });
-}
-function lockAdmin() { adminUnlocked = false; checkAdminLockState(); }
-
-function maskUrl(url) {
-    if (!url) return 'Not configured — running in Local Demo Mode';
-    if (url.length <= 44) return url;
-    return url.slice(0, 34) + '••••••••••' + url.slice(-10);
+function countActiveAdmins() {
+    return state.users.filter(u => u.role === 'admin' && u.active).length;
 }
 
 function renderAdminUI() {
-    // Cloud Sync Status Card
-    const isCloud = cloudConfig.mode === 'cloud';
-    const lastSyncLabel = syncStatus.lastSyncedAt
-        ? `Last synced at ${syncStatus.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
-        : (isCloud ? 'Connected to Google Sheets' : 'Local browser storage only');
-    document.getElementById('adminSyncSummary').textContent = lastSyncLabel;
-    document.getElementById('adminMaskedUrl').textContent = isCloud ? maskUrl(cloudConfig.scriptUrl) : 'Not connected — running in Local Demo Mode';
-    document.getElementById('adminTestConnBtn').disabled = !isCloud;
-    document.getElementById('adminForceSyncBtn').disabled = !isCloud;
+    // Connection Info
+    document.getElementById('adminInfoScriptUrl').textContent = getScriptUrl() || 'Not configured (Demo Mode)';
+    document.getElementById('adminInfoClientId').textContent = getGoogleClientId() || 'Not configured (Demo Mode)';
 
-    // PIN Status
-    const hasPin = Boolean(state.config.adminPin);
-    document.getElementById('adminPinStatusText').textContent = hasPin
-        ? '4-digit Manager PIN is active. Enter a new 4-digit PIN to change it, or remove it.'
-        : 'No PIN set — Admin Settings are currently open to all staff.';
-    document.getElementById('clearPinBtn').classList.toggle('hidden', !hasPin);
-    document.getElementById('lockAdminBtn').classList.toggle('hidden', !hasPin);
-
-    // Staff Roster
-    const roster = state.config.staffRoster || [];
-    document.getElementById('adminStaffList').innerHTML = roster.length
-        ? roster.map(ini => `
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tint border border-warm text-sm">
-                <span class="font-bold" style="color: var(--primary);">${escapeHtml(ini)}</span>
-                <button class="text-muted hover:text-[var(--danger)] font-bold leading-none" data-ini="${escapeHtml(ini)}" onclick="removeStaffInitials(this.dataset.ini)" aria-label="Remove">×</button>
+    // Section 1: Users List
+    document.getElementById('adminUsersList').innerHTML = state.users.map(u => {
+        const isSelf = u.email.toLowerCase() === (currentUser.email || '').toLowerCase();
+        return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-tint border border-warm">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0"
+                      style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(u.initials || '?')}</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-sm text-main truncate">${escapeHtml(u.name || u.email)}</span>
+                        ${isSelf ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-card border border-warm text-muted">You</span>` : ''}
+                        ${!u.active ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--danger-soft); color: var(--danger);">Paused</span>` : ''}
+                    </div>
+                    <div class="text-xs text-muted truncate">${escapeHtml(u.email)}</div>
+                </div>
             </div>
-        `).join('')
-        : `<span class="text-xs text-muted">No staff initials configured yet.</span>`;
+            <div class="flex items-center gap-2.5 shrink-0">
+                <select class="input-field" style="min-height: 34px; width: 100px; padding: 0.25rem 0.5rem; font-size: 0.8rem;"
+                        data-email="${escapeHtml(u.email)}" onchange="changeUserRole(this.dataset.email, this.value)">
+                    <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Staff</option>
+                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
+                <button type="button" class="switch-btn ${u.active ? 'on' : ''}" title="${u.active ? 'Active — click to pause' : 'Paused — click to activate'}"
+                        data-email="${escapeHtml(u.email)}" onclick="toggleUserActive(this.dataset.email)" aria-label="Toggle active"></button>
+                <button type="button" class="btn-icon" style="min-width: 34px; min-height: 34px; color: var(--danger);"
+                        data-email="${escapeHtml(u.email)}" onclick="deleteUserAccount(this.dataset.email)" title="Delete user">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
+        </div>`;
+    }).join('') || `<div class="text-sm text-muted py-2">No authorized users yet.</div>`;
 
-    // Procedures List
+    // Section 2: Procedures List
     document.getElementById('adminProceduresList').innerHTML = state.procedures.map(p => {
         if (editProcId === p.id) {
             return `
@@ -2499,7 +2534,7 @@ function renderAdminUI() {
         </div>`;
     }).join('') || `<div class="text-sm text-muted py-2">No procedures yet.</div>`;
 
-    // Task Dropdowns & List
+    // Section 3: Tasks Manager
     const procOpts = state.procedures.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
     document.getElementById('newTaskProcedureId').innerHTML = procOpts || `<option disabled selected>No procedures</option>`;
 
@@ -2536,47 +2571,70 @@ function renderAdminUI() {
     }).join('') || `<div class="text-sm text-muted py-2">No tasks in this category.</div>`;
 }
 
-function addStaffInitials(e) {
+function handleUpsertUser(e) {
     e.preventDefault();
-    const input = document.getElementById('newStaffInitials');
-    const ini = input.value.trim().toUpperCase();
-    if (!ini) return;
-    const roster = state.config.staffRoster || [];
-    if (roster.includes(ini)) { showToast(`"${ini}" is already in the roster`); return; }
-    roster.push(ini);
-    state.config.staffRoster = roster;
-    input.value = '';
-    renderAll();
-    showToast(`Added "${ini}" to staff roster`);
-    cloudPost('updateConfig', { key: 'staffRoster', value: roster });
-}
+    const email = document.getElementById('userEmailInput').value.trim().toLowerCase();
+    const name = document.getElementById('userNameInput').value.trim();
+    const initials = document.getElementById('userInitialsInput').value.trim().toUpperCase();
+    const role = document.getElementById('userRoleInput').value === 'admin' ? 'admin' : 'staff';
+    if (!email || !initials) return;
 
-function removeStaffInitials(ini) {
-    state.config.staffRoster = (state.config.staffRoster || []).filter(x => x !== ini);
-    renderAll();
-    cloudPost('updateConfig', { key: 'staffRoster', value: state.config.staffRoster });
-}
+    const existing = state.users.find(u => u.email === email);
+    if (existing && existing.role === 'admin' && existing.active && role !== 'admin' && countActiveAdmins() <= 1) {
+        showToast('Cannot demote the last active Admin.');
+        return;
+    }
 
-function saveAdminPin(e) {
-    e.preventDefault();
-    const val = document.getElementById('adminPinInput').value.trim();
-    if (!/^\d{4}$/.test(val)) { showToast('Manager PIN must be exactly 4 digits'); return; }
-    state.config.adminPin = val;
-    adminUnlocked = true;
+    const userRecord = { email, name: name || email, initials, role, active: existing ? existing.active : true };
+    if (existing) Object.assign(existing, userRecord);
+    else state.users.push(userRecord);
+
     e.target.reset();
-    renderAll();
-    showToast('Manager PIN saved');
-    cloudPost('updateConfig', { key: 'adminPin', value: val });
+    renderAdminUI();
+    showToast(`Saved authorized user ${email}`);
+    apiPost('upsertUser', { userRecord });
 }
 
-async function clearAdminPin() {
-    const ok = await showConfirm('Remove Manager PIN?', 'Admin Settings will become accessible without entering a PIN.', 'Remove PIN');
+function changeUserRole(email, newRole) {
+    const u = state.users.find(x => x.email === email);
+    if (!u) return;
+    if (u.role === 'admin' && u.active && newRole !== 'admin' && countActiveAdmins() <= 1) {
+        showToast('Cannot demote the last active Admin.');
+        renderAdminUI();
+        return;
+    }
+    u.role = newRole;
+    renderAdminUI();
+    showToast(`Updated ${u.name || u.email} to ${newRole === 'admin' ? 'Admin' : 'Staff'}`);
+    apiPost('upsertUser', { userRecord: u });
+}
+
+function toggleUserActive(email) {
+    const u = state.users.find(x => x.email === email);
+    if (!u) return;
+    if (u.role === 'admin' && u.active && countActiveAdmins() <= 1) {
+        showToast('Cannot pause the last active Admin.');
+        return;
+    }
+    u.active = !u.active;
+    renderAdminUI();
+    showToast(u.active ? `Activated ${u.email}` : `Paused access for ${u.email}`);
+    apiPost('upsertUser', { userRecord: u });
+}
+
+async function deleteUserAccount(email) {
+    const u = state.users.find(x => x.email === email);
+    if (!u) return;
+    if (u.role === 'admin' && u.active && countActiveAdmins() <= 1) {
+        showToast('Cannot remove the last active Admin.');
+        return;
+    }
+    const ok = await showConfirm('Remove Authorized User?', `Revoke clinic app access for ${u.name || u.email} (${u.email})?`, 'Remove User');
     if (!ok) return;
-    state.config.adminPin = '';
-    adminUnlocked = true;
-    renderAll();
-    showToast('Manager PIN removed');
-    cloudPost('updateConfig', { key: 'adminPin', value: '' });
+    state.users = state.users.filter(x => x.email !== email);
+    renderAdminUI();
+    showToast(`Removed ${email}`);
+    apiPost('deleteUser', { email });
 }
 
 function addProcedure(e) {
@@ -2589,7 +2647,7 @@ function addProcedure(e) {
     e.target.reset();
     renderAll();
     showToast(`Added "${name}"`);
-    cloudPost('upsertProcedure', { procedure });
+    apiPost('upsertProcedure', { procedure });
 }
 
 function saveProcedureEdit(id) {
@@ -2601,7 +2659,7 @@ function saveProcedureEdit(id) {
     proc.frequency = newFreq;
     editProcId = null;
     renderAll();
-    cloudPost('upsertProcedure', { procedure: proc });
+    apiPost('upsertProcedure', { procedure: proc });
 }
 
 async function deleteProcedure(id) {
@@ -2613,7 +2671,7 @@ async function deleteProcedure(id) {
     state.tasks = state.tasks.filter(t => String(t.procedureId) !== String(id));
     renderAll();
     showToast(`Deleted "${proc.name}"`);
-    cloudPost('deleteProcedure', { id });
+    apiPost('deleteProcedure', { id });
 }
 
 function addTask(e) {
@@ -2626,7 +2684,7 @@ function addTask(e) {
     e.target.reset();
     renderAll();
     showToast('Task added');
-    cloudPost('upsertTask', { task });
+    apiPost('upsertTask', { task });
 }
 
 function saveTaskEdit(id) {
@@ -2638,7 +2696,7 @@ function saveTaskEdit(id) {
     if (procedureId) task.procedureId = procedureId;
     editTaskId = null;
     renderAll();
-    cloudPost('upsertTask', { task });
+    apiPost('upsertTask', { task });
 }
 
 function deleteTask(id) {
@@ -2647,12 +2705,12 @@ function deleteTask(id) {
     const removed = { ...state.tasks[idx] };
     state.tasks.splice(idx, 1);
     renderAll();
-    cloudPost('deleteTask', { id: removed.id });
+    apiPost('deleteTask', { id: removed.id });
 
     showToast('Task deleted', () => {
         state.tasks.splice(idx, 0, removed);
         renderAll();
-        cloudPost('upsertTask', { task: removed });
+        apiPost('upsertTask', { task: removed });
     }, 'Undo');
 }
 
@@ -2719,7 +2777,7 @@ function handleCSVImport(event) {
         const alertIdx = headers.findIndex(h => h.includes('alert'));
 
         if (nameIdx === -1 || qtyIdx === -1) {
-            showToast("CSV must include 'Item Name' and 'Current Unopened Stock' (or Qty) columns");
+            showToast("CSV must include 'Item Name' and 'Current Unopened Stock' columns");
             return;
         }
 
@@ -2750,7 +2808,7 @@ function handleCSVImport(event) {
 
         renderAll();
         showToast(`CSV Imported: ${added} added, ${updated} updated`);
-        cloudPost('bulkImportInventory', { items: batchItems });
+        apiPost('bulkImportInventory', { items: batchItems });
         event.target.value = '';
     };
     reader.readAsText(file);
@@ -2773,7 +2831,7 @@ function exportFullJSON() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('Full JSON snapshot downloaded');
+    showToast('Full JSON backup downloaded');
 }
 
 function importFullJSON(event) {
@@ -2796,10 +2854,10 @@ function importFullJSON(event) {
                 tasks: parsed.tasks || [],
                 logs: parsed.logs || []
             };
-            state = normalizeServerData({ ...backup, config: state.config });
+            state = normalizeData({ ...backup, users: state.users });
             renderAll();
             showToast('Backup restored successfully');
-            cloudPost('restoreBackup', { backup });
+            apiPost('restoreBackup', { backup });
         } catch {
             showToast('Could not read JSON backup file');
         }
