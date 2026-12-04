@@ -218,7 +218,6 @@
         .sync-pill.synced { background: var(--success-soft); color: var(--success); }
         .sync-pill.syncing { background: var(--accent-soft); color: var(--warning); }
         .sync-pill.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
-        .sync-pill.demo { background: var(--primary-soft); color: var(--primary); }
 
         @keyframes spin { to { transform: rotate(360deg); } }
         .spin { animation: spin 0.9s linear infinite; }
@@ -524,7 +523,7 @@
 <body>
 
 <!-- ==========================================================================
-     FULL-SCREEN BRANDED SIGN-IN OVERLAY (Shown when not authenticated)
+     FULL-SCREEN BRANDED SIGN-IN OVERLAY (Clinic Google Accounts Only)
      ========================================================================== -->
 <div id="authOverlay">
     <div class="w-full max-w-md bg-card border border-warm rounded-3xl p-6 sm:p-8 shadow-elevated my-auto" style="border-top: 5px solid var(--primary);">
@@ -551,45 +550,13 @@
         </div>
 
         <!-- Google Sign-In Button Container -->
-        <div id="googleBtnSection" class="flex flex-col items-center mb-4">
+        <div id="googleBtnSection" class="flex flex-col items-center mb-2">
             <div id="googleSignInBtn" class="min-h-[44px] flex items-center justify-center w-full"></div>
-            <p id="googleBtnHint" class="hidden text-xs text-muted text-center mt-2">
-                Configure your Apps Script URL and Google Client ID below to enable Google Sign-In.
-            </p>
         </div>
 
-        <!-- Subtle Toggle for Connection Setup (when already configured) -->
-        <div class="text-center mb-3">
-            <button type="button" id="toggleSetupBtn" class="text-xs font-semibold text-muted hover:text-main underline" onclick="toggleConnectionSetup()">
-                Connection Setup
-            </button>
-        </div>
-
-        <!-- Connection Setup Panel -->
-        <form id="connectionSetupPanel" onsubmit="saveConnectionSettings(event)" class="hidden p-4 rounded-2xl bg-tint border border-warm mb-4 flex flex-col gap-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-muted">Clinic Backend Setup</div>
-            <div>
-                <label class="block text-[11px] font-semibold text-muted mb-1">Apps Script Web App URL (ending in /exec)</label>
-                <input type="url" id="setupScriptUrl" class="input-field font-mono text-xs" placeholder="https://script.google.com/macros/s/AKfycbwe0j2JQmfTHu7RsHMbeL_Im5WtYil0oLZVN1tqBUYBsQ1Ijkw959Me5hpIapE9Psy_/exec" required>
-            </div>
-            <div>
-                <label class="block text-[11px] font-semibold text-muted mb-1">Google OAuth Client ID (.apps.googleusercontent.com)</label>
-                <input type="text" id="setupClientId" class="input-field font-mono text-xs" placeholder="123456789-abc....apps.googleusercontent.com" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-full">Save Settings</button>
-        </form>
-
-        <!-- Divider + Local Demo Mode Option -->
-        <div class="relative flex items-center py-2 mb-3">
-            <div class="flex-grow border-t border-warm"></div>
-            <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">or</span>
-            <div class="flex-grow border-t border-warm"></div>
-        </div>
-
-        <button type="button" class="btn btn-secondary w-full" onclick="enterDemoMode('admin')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            Preview in Local Demo Mode
-        </button>
+        <p class="text-[11px] text-muted text-center mt-5 pt-4 border-t border-warm">
+            Authorized Gajer Practice accounts only. Need access? Contact your clinic administrator.
+        </p>
     </div>
 </div>
 
@@ -616,7 +583,7 @@
         <div class="px-2.5 py-2.5 mb-4 rounded-xl bg-tint border border-warm flex flex-col gap-2">
             <div class="text-xs text-muted font-medium" id="desktopClock"></div>
             <div class="flex items-center justify-between gap-1.5">
-                <button class="sync-pill demo flex-1 justify-center" id="desktopSyncPill" onclick="handleSyncPillClick()"></button>
+                <button class="sync-pill synced flex-1 justify-center" id="desktopSyncPill" onclick="handleSyncPillClick()"></button>
                 <button class="btn-icon shrink-0" style="min-width: 32px; min-height: 32px; padding: 0.3rem;"
                         onclick="manualRefresh()" title="Refresh from Google Sheet" aria-label="Refresh">
                     <svg class="refresh-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -657,7 +624,7 @@
             </button>
             <button id="desktopAdminNavBtn" class="nav-item hidden" data-view="admin" onclick="switchView('admin')">
                 <span class="flex items-center gap-3">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Admin
                 </span>
             </button>
@@ -710,7 +677,7 @@
         </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0 relative">
-        <button class="sync-pill demo" id="mobileSyncPill" onclick="handleSyncPillClick()"></button>
+        <button class="sync-pill synced" id="mobileSyncPill" onclick="handleSyncPillClick()"></button>
         <button class="btn-icon" onclick="manualRefresh()" aria-label="Refresh">
             <svg class="refresh-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
@@ -743,22 +710,6 @@
      MAIN CONTENT AREA
      ========================================================================== -->
 <main class="main-content">
-
-    <!-- Local Demo Mode Banner with Quick Role Switcher -->
-    <div id="demoModeBanner" class="hidden mb-5 rounded-2xl px-4 py-3 border border-warm flex flex-col md:flex-row md:items-center justify-between gap-3"
-         style="background: var(--primary-soft);">
-        <div class="flex items-center gap-2.5 text-sm">
-            <span class="text-base">🧪</span>
-            <span class="text-main"><strong>Local Demo Mode</strong> — Previewing locally. Switch roles to test Admin vs. Staff views.</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl p-0.5 bg-card border border-warm">
-                <button id="demoRoleAdminBtn" class="px-3 py-1 rounded-lg text-xs font-bold transition" onclick="switchDemoRole('admin')">Demo Admin</button>
-                <button id="demoRoleStaffBtn" class="px-3 py-1 rounded-lg text-xs font-bold transition" onclick="switchDemoRole('staff')">Demo Staff</button>
-            </div>
-            <button class="btn btn-primary" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;" onclick="openLiveSignIn()">Sign In Live</button>
-        </div>
-    </div>
 
     <!-- ==================== 1. DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="view-section active">
@@ -964,7 +915,7 @@
             <p class="text-xs text-muted mb-4">Only Google accounts listed and marked Active below can sign into Gajer Operations.</p>
 
             <form onsubmit="handleUpsertUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
-                <input type="email" id="userEmailInput" class="input-field lg:col-span-2" placeholder="Clinic Email (e.g. jane@gajerpractice.com)" required>
+                <input type="email" id="userEmailInput" class="input-field lg:col-span-2" placeholder="Clinic Email (e.g. jane@thegajerpractice.com)" required>
                 <input type="text" id="userNameInput" class="input-field" placeholder="Full Name" required>
                 <div class="flex gap-2">
                     <input type="text" id="userInitialsInput" class="input-field uppercase" placeholder="Initials" minlength="2" maxlength="5" required>
@@ -1059,7 +1010,7 @@
         <span>Logs</span>
     </button>
     <button id="mobileAdminNavBtn" class="bnav-item hidden" data-view="admin" onclick="switchView('admin')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Admin</span>
     </button>
 </nav>
@@ -1135,7 +1086,7 @@
 </div>
 
 <!-- ==========================================================================
-     MODAL: CUSTOM CONFIRMATION DIALOG (Replaces native confirm())
+     MODAL: CUSTOM CONFIRMATION DIALOG
      ========================================================================== -->
 <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal(false)">
     <div class="modal-card" style="max-width: 400px;">
@@ -1156,72 +1107,42 @@
 <script>
 /* ============================================================================
    PRESET CONFIGURATION
-   ============================================================================
-   Paste your deployed Apps Script Web App URL and Google OAuth Client ID below
-   before uploading index.html to GitHub Pages. When filled in, staff simply
-   click "Sign in with Google" with zero setup required.
    ============================================================================ */
 const PRESET_CONFIG = {
-    scriptUrl: 'https://script.google.com/macros/s/AKfycbwe0j2JQmfTHu7RsHMbeL_Im5WtYil0oLZVN1tqBUYBsQ1Ijkw959Me5hpIapE9Psy_/exec', 
+    scriptUrl: 'https://script.google.com/macros/s/AKfycbwe0j2JQmfTHu7RsHMbeL_Im5WtYil0oLZVN1tqBUYBsQ1Ijkw959Me5hpIapE9Psy_/exec',
     googleClientId: '501574998658-3dq17c6bjf1bhdqu9klsv4nd2tujib3v.apps.googleusercontent.com'
 };
 
 /* ============================================================================
-   STORAGE KEYS & STARTER DEMO DATA
+   STORAGE KEYS & EMPTY INITIAL STATE
    ============================================================================ */
 const LS_KEYS = {
-    scriptUrl: 'gajer_script_url',
-    clientId: 'gajer_google_client_id',
     sessionToken: 'gajer_session_token',
     user: 'gajer_user',
-    theme: 'gajer_theme',
-    demoState: 'gajer_demo_state_v3'
+    theme: 'gajer_theme'
 };
 
-function getStarterData() {
-    const now = new Date().toISOString();
+function getEmptyState() {
     return {
-        inventory: [
-            { id: '1', name: 'Alcohol Pads', unit: 'Box', tag: 'Medical', qty: 25, alertLevel: 10, updatedAt: now },
-            { id: '2', name: '3ml Syringes', unit: 'Box', tag: 'Medical', qty: 150, alertLevel: 50, updatedAt: now },
-            { id: '3', name: 'Printer Paper', unit: 'Ream', tag: 'Office', qty: 2, alertLevel: 1, updatedAt: now },
-            { id: '4', name: 'Exam Gloves - Medium', unit: 'Box', tag: 'Medical', qty: 12, alertLevel: 5, updatedAt: now }
-        ],
-        procedures: [
-            { id: 'proc_1', name: 'Daily Closing Procedure (Admin)', frequency: 'Daily' },
-            { id: 'proc_2', name: 'Daily Closing Procedure (Medical)', frequency: 'Daily' }
-        ],
-        tasks: [
-            { id: 't1', procedureId: 'proc_1', text: 'Sanitize waiting room surfaces', done: false },
-            { id: 't2', procedureId: 'proc_1', text: 'Vacuum carpet', done: false },
-            { id: 't3', procedureId: 'proc_1', text: 'Manage garbage/recycling overflow', done: false },
-            { id: 't4', procedureId: 'proc_1', text: 'Secure money drawer', done: false },
-            { id: 't5', procedureId: 'proc_2', text: 'Sanitize patient room surfaces', done: false },
-            { id: 't6', procedureId: 'proc_2', text: 'Stock patient gowns', done: false },
-            { id: 't7', procedureId: 'proc_2', text: 'Set/restock examination paper on patient beds', done: false },
-            { id: 't8', procedureId: 'proc_2', text: 'Discard/replace SHARP containers', done: false },
-            { id: 't9', procedureId: 'proc_2', text: 'Sanitize Scale', done: false },
-            { id: 't10', procedureId: 'proc_2', text: 'Take inventory of refrigerated meds', done: false }
-        ],
+        inventory: [],
+        procedures: [],
+        tasks: [],
         logs: [],
-        users: [
-            { email: 'admin@gajerpractice.com', name: 'Dr. Gajer (Demo)', initials: 'AG', role: 'admin', active: true },
-            { email: 'staff@gajerpractice.com', name: 'Clinic Staff (Demo)', initials: 'CS', role: 'staff', active: true }
-        ]
+        users: []
     };
 }
 
 /* ============================================================================
    APPLICATION STATE
    ============================================================================ */
-let appMode = 'unauthenticated'; // 'live' | 'demo' | 'unauthenticated'
+let appMode = 'unauthenticated'; // 'live' | 'unauthenticated'
 let sessionToken = null;
 let currentUser = null; // { email, name, initials, role, picture }
 
-let state = getStarterData();
+let state = getEmptyState();
 
 let syncStatus = {
-    state: 'demo', // 'synced' | 'syncing' | 'error' | 'demo'
+    state: 'synced', // 'synced' | 'syncing' | 'error'
     inFlight: 0,
     lastSyncedAt: null,
     lastError: ''
@@ -1246,11 +1167,11 @@ const qtyPendingTargets = {};
    CONFIG RESOLUTION & SAFE ESCAPING
    ============================================================================ */
 function getScriptUrl() {
-    return (PRESET_CONFIG.scriptUrl || localStorage.getItem(LS_KEYS.scriptUrl) || '').trim();
+    return PRESET_CONFIG.scriptUrl.trim();
 }
 
 function getGoogleClientId() {
-    return (PRESET_CONFIG.googleClientId || localStorage.getItem(LS_KEYS.clientId) || '').trim();
+    return PRESET_CONFIG.googleClientId.trim();
 }
 
 function escapeHtml(str) {
@@ -1263,7 +1184,6 @@ function escapeHtml(str) {
 }
 
 function normalizeData(raw) {
-    const starter = getStarterData();
     const inventory = Array.isArray(raw?.inventory) ? raw.inventory.map(i => ({
         id: String(i.id),
         name: String(i.name || ''),
@@ -1272,7 +1192,7 @@ function normalizeData(raw) {
         qty: Math.max(0, Number(i.qty) || 0),
         alertLevel: Math.max(1, Number(i.alertLevel) || 1),
         updatedAt: i.updatedAt ? String(i.updatedAt) : ''
-    })) : starter.inventory;
+    })) : [];
 
     // Preserve uncommitted debounced taps
     inventory.forEach(item => {
@@ -1285,14 +1205,14 @@ function normalizeData(raw) {
         id: String(p.id),
         name: String(p.name || ''),
         frequency: String(p.frequency || 'Daily')
-    })) : starter.procedures;
+    })) : [];
 
     const tasks = Array.isArray(raw?.tasks) ? raw.tasks.map(t => ({
         id: String(t.id),
         procedureId: String(t.procedureId || ''),
         text: String(t.text || ''),
         done: t.done === true || String(t.done).toUpperCase() === 'TRUE'
-    })) : starter.tasks;
+    })) : [];
 
     const logs = Array.isArray(raw?.logs) ? raw.logs.map(l => ({
         id: String(l.id || Date.now()),
@@ -1309,7 +1229,7 @@ function normalizeData(raw) {
         initials: String(u.initials || '').toUpperCase(),
         role: String(u.role || 'staff').toLowerCase() === 'admin' ? 'admin' : 'staff',
         active: u.active !== false && String(u.active).toUpperCase() !== 'FALSE'
-    })) : starter.users;
+    })) : [];
 
     return { inventory, procedures, tasks, logs, users };
 }
@@ -1325,11 +1245,6 @@ function inferLogType(log) {
    GOOGLE APPS SCRIPT API CLIENT (CORS-SAFE POST)
    ============================================================================ */
 async function apiPost(action, params = {}, { skipAuth = false } = {}) {
-    if (appMode === 'demo') {
-        localStorage.setItem(LS_KEYS.demoState, JSON.stringify(state));
-        return { ok: true, demo: true };
-    }
-
     const url = getScriptUrl();
     if (!url) throw new Error('Apps Script Web App URL is not configured.');
 
@@ -1351,7 +1266,7 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
         const text = await res.text();
         let json;
         try { json = JSON.parse(text); } catch {
-            throw new Error('Unexpected response from Apps Script. Verify Web App URL ends in /exec and access is set to "Anyone".');
+            throw new Error('Unexpected response from clinic server. Please try refreshing.');
         }
 
         if (!json.ok) {
@@ -1366,7 +1281,10 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
             state = normalizeData(json.data);
         }
         if (json.user) {
-            currentUser = json.user;
+            currentUser = {
+                ...json.user,
+                picture: json.user.picture || currentUser?.picture || ''
+            };
             localStorage.setItem(LS_KEYS.user, JSON.stringify(currentUser));
         }
         if (!skipAuth) {
@@ -1390,9 +1308,7 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
 
 function setSyncInFlight(delta, success = true) {
     syncStatus.inFlight = Math.max(0, syncStatus.inFlight + delta);
-    if (appMode === 'demo') {
-        syncStatus.state = 'demo';
-    } else if (syncStatus.inFlight > 0) {
+    if (syncStatus.inFlight > 0) {
         syncStatus.state = 'syncing';
     } else if (!success || syncStatus.lastError) {
         syncStatus.state = 'error';
@@ -1408,20 +1324,15 @@ function renderSyncIndicators() {
         document.getElementById('mobileSyncPill')
     ].filter(Boolean);
 
-    let cls = 'demo';
-    let html = `<span class="w-2 h-2 rounded-full" style="background: var(--primary);"></span><span>Demo Mode</span>`;
+    let cls = 'synced';
+    let html = `<span class="w-2 h-2 rounded-full" style="background: var(--success);"></span><span>Synced</span>`;
 
-    if (appMode === 'live') {
-        if (syncStatus.state === 'syncing') {
-            cls = 'syncing';
-            html = `<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Syncing...</span>`;
-        } else if (syncStatus.state === 'error') {
-            cls = 'error';
-            html = `<span class="w-2 h-2 rounded-full" style="background: var(--danger);"></span><span>Offline / Error</span>`;
-        } else {
-            cls = 'synced';
-            html = `<span class="w-2 h-2 rounded-full" style="background: var(--success);"></span><span>Synced</span>`;
-        }
+    if (syncStatus.state === 'syncing') {
+        cls = 'syncing';
+        html = `<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Syncing...</span>`;
+    } else if (syncStatus.state === 'error') {
+        cls = 'error';
+        html = `<span class="w-2 h-2 rounded-full" style="background: var(--danger);"></span><span>Offline / Error</span>`;
     }
 
     pills.forEach(p => {
@@ -1462,16 +1373,11 @@ function manualRefresh() {
     });
     if (appMode === 'live') {
         apiPost('loadAll').then(res => { if (res?.ok) showToast('Synced with Google Sheet'); });
-    } else {
-        renderAll();
-        showToast('Demo Mode active — Sign in with Google for live sync');
     }
 }
 
 function handleSyncPillClick() {
-    if (appMode === 'demo') {
-        openLiveSignIn();
-    } else if (syncStatus.state === 'error') {
+    if (syncStatus.state === 'error') {
         manualRefresh();
     } else {
         const ts = syncStatus.lastSyncedAt ? syncStatus.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now';
@@ -1485,10 +1391,6 @@ function handleSyncPillClick() {
 function showAuthOverlay(errorMessage = '') {
     const overlay = document.getElementById('authOverlay');
     const errBox = document.getElementById('authErrorBanner');
-    const setupPanel = document.getElementById('connectionSetupPanel');
-
-    document.getElementById('setupScriptUrl').value = getScriptUrl();
-    document.getElementById('setupClientId').value = getGoogleClientId();
 
     if (errorMessage) {
         errBox.textContent = errorMessage;
@@ -1496,10 +1398,6 @@ function showAuthOverlay(errorMessage = '') {
     } else {
         errBox.classList.add('hidden');
     }
-
-    const hasBoth = Boolean(getScriptUrl() && getGoogleClientId());
-    setupPanel.classList.toggle('hidden', hasBoth);
-    document.getElementById('googleBtnHint').classList.toggle('hidden', hasBoth);
 
     overlay.classList.remove('hidden');
     initGoogleSignInButton();
@@ -1509,43 +1407,16 @@ function hideAuthOverlay() {
     document.getElementById('authOverlay').classList.add('hidden');
 }
 
-function toggleConnectionSetup() {
-    document.getElementById('connectionSetupPanel').classList.toggle('hidden');
-}
-
-function saveConnectionSettings(e) {
-    e.preventDefault();
-    const url = document.getElementById('setupScriptUrl').value.trim();
-    const clientId = document.getElementById('setupClientId').value.trim();
-    const errBox = document.getElementById('authErrorBanner');
-
-    if (!url.startsWith('https://')) {
-        errBox.textContent = 'Apps Script Web App URL must start with https://';
-        errBox.classList.remove('hidden');
-        return;
-    }
-    if (!clientId.includes('.apps.googleusercontent.com')) {
-        errBox.textContent = 'Google OAuth Client ID should end in .apps.googleusercontent.com';
-        errBox.classList.remove('hidden');
-        return;
-    }
-
-    localStorage.setItem(LS_KEYS.scriptUrl, url);
-    localStorage.setItem(LS_KEYS.clientId, clientId);
-    errBox.classList.add('hidden');
-    document.getElementById('connectionSetupPanel').classList.add('hidden');
-    document.getElementById('googleBtnHint').classList.add('hidden');
-    showToast('Connection settings saved');
-    initGoogleSignInButton();
-}
-
 function initGoogleSignInButton(attempt = 0) {
     const container = document.getElementById('googleSignInBtn');
     const clientId = getGoogleClientId();
     const scriptUrl = getScriptUrl();
 
     container.innerHTML = '';
-    if (!clientId || !scriptUrl) return;
+    if (!clientId || !scriptUrl) {
+        container.innerHTML = `<div class="text-xs text-muted">Clinic sign-in is not configured. Contact an administrator.</div>`;
+        return;
+    }
 
     if (window.google && window.google.accounts && window.google.accounts.id) {
         try {
@@ -1562,7 +1433,7 @@ function initGoogleSignInButton(attempt = 0) {
                 width: 280
             });
         } catch (err) {
-            container.innerHTML = `<div class="text-xs text-muted">Could not initialize Google Sign-In. Check your Client ID.</div>`;
+            container.innerHTML = `<div class="text-xs text-muted">Could not initialize Google Sign-In. Please reload the page.</div>`;
         }
     } else if (attempt < 25) {
         setTimeout(() => initGoogleSignInButton(attempt + 1), 250);
@@ -1616,6 +1487,7 @@ function forceSignOutWithError(message) {
     appMode = 'unauthenticated';
     sessionToken = null;
     currentUser = null;
+    state = getEmptyState();
     localStorage.removeItem(LS_KEYS.sessionToken);
     localStorage.removeItem(LS_KEYS.user);
     showAuthOverlay(message);
@@ -1629,58 +1501,13 @@ async function handleSignOut() {
     appMode = 'unauthenticated';
     sessionToken = null;
     currentUser = null;
+    state = getEmptyState();
     localStorage.removeItem(LS_KEYS.sessionToken);
     localStorage.removeItem(LS_KEYS.user);
     if (window.google?.accounts?.id) {
         try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
     }
     switchView('dashboard');
-    showAuthOverlay('');
-}
-
-/* ============================================================================
-   LOCAL DEMO MODE (WITH ADMIN / STAFF ROLE SWITCHER)
-   ============================================================================ */
-function enterDemoMode(role = 'admin') {
-    stopPolling();
-    appMode = 'demo';
-    sessionToken = null;
-    syncStatus.state = 'demo';
-
-    try {
-        const saved = localStorage.getItem(LS_KEYS.demoState);
-        state = saved ? normalizeData(JSON.parse(saved)) : getStarterData();
-    } catch {
-        state = getStarterData();
-    }
-
-    setDemoUserByRole(role);
-    hideAuthOverlay();
-    renderAll();
-    showToast(`Entered Local Demo Mode (${role === 'admin' ? 'Admin' : 'Staff'})`);
-}
-
-function setDemoUserByRole(role) {
-    if (role === 'admin') {
-        currentUser = { email: 'admin@gajerpractice.com', name: 'Dr. Gajer', initials: 'AG', role: 'admin', picture: '' };
-    } else {
-        currentUser = { email: 'staff@gajerpractice.com', name: 'Clinic Staff', initials: 'CS', role: 'staff', picture: '' };
-    }
-}
-
-function switchDemoRole(role) {
-    if (appMode !== 'demo') return;
-    setDemoUserByRole(role);
-    if (role !== 'admin' && currentView === 'admin') {
-        switchView('dashboard');
-    }
-    renderAll();
-    showToast(`Switched Demo Role to ${role === 'admin' ? 'Admin' : 'Staff'}`);
-}
-
-function openLiveSignIn() {
-    appMode = 'unauthenticated';
-    currentUser = null;
     showAuthOverlay('');
 }
 
@@ -1693,7 +1520,6 @@ async function init() {
     updateClock();
     setInterval(updateClock, 30000);
 
-    // Check for saved live session
     const savedToken = localStorage.getItem(LS_KEYS.sessionToken);
     const savedUserRaw = localStorage.getItem(LS_KEYS.user);
 
@@ -1768,15 +1594,6 @@ function renderUserChrome() {
     if (!isAdmin && currentView === 'admin') {
         switchView('dashboard');
     }
-
-    // Demo banner & role switcher state
-    document.getElementById('demoModeBanner').classList.toggle('hidden', appMode !== 'demo');
-    const adminDemoBtn = document.getElementById('demoRoleAdminBtn');
-    const staffDemoBtn = document.getElementById('demoRoleStaffBtn');
-    adminDemoBtn.style.background = isAdmin ? 'var(--primary)' : 'transparent';
-    adminDemoBtn.style.color = isAdmin ? 'var(--btn-primary-text)' : 'var(--text-muted)';
-    staffDemoBtn.style.background = !isAdmin ? 'var(--primary)' : 'transparent';
-    staffDemoBtn.style.color = !isAdmin ? 'var(--btn-primary-text)' : 'var(--text-muted)';
 
     // Avatar helper
     const avatarHtml = currentUser.picture
@@ -2472,8 +2289,8 @@ function countActiveAdmins() {
 
 function renderAdminUI() {
     // Connection Info
-    document.getElementById('adminInfoScriptUrl').textContent = getScriptUrl() || 'Not configured (Demo Mode)';
-    document.getElementById('adminInfoClientId').textContent = getGoogleClientId() || 'Not configured (Demo Mode)';
+    document.getElementById('adminInfoScriptUrl').textContent = getScriptUrl() || 'Not configured';
+    document.getElementById('adminInfoClientId').textContent = getGoogleClientId() || 'Not configured';
 
     // Section 1: Users List
     document.getElementById('adminUsersList').innerHTML = state.users.map(u => {
@@ -2715,7 +2532,7 @@ function deleteTask(id) {
 }
 
 /* ============================================================================
-   CSV & JSON IMPORT / EXPORT (v1-Compatible)
+   CSV & JSON IMPORT / EXPORT
    ============================================================================ */
 function downloadCSV(csv, filename) {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
