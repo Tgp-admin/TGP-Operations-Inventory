@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Gajer Inventory & Procedures</title>
+    <title>The Gajer Practice - Operations</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -535,8 +535,9 @@
                     <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
                 </svg>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-main">Gajer Inventory &amp; Procedures</h1>
-            <p class="text-sm text-muted mt-1">Sign in with your authorized clinic Google account.</p>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-main">The Gajer Practice</h1>
+            <div class="text-xs font-bold uppercase tracking-widest mt-0.5" style="color: var(--primary);">Operations</div>
+            <p class="text-sm text-muted mt-2">Sign in with your authorized clinic Google account.</p>
         </div>
 
         <!-- Inline Auth Error Banner -->
@@ -574,8 +575,8 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="font-bold text-base leading-tight truncate text-main">Gajer Practice</div>
-                <div class="text-xs text-muted truncate">Inventory &amp; Procedures</div>
+                <div class="font-bold text-base leading-tight truncate text-main">The Gajer Practice</div>
+                <div class="text-xs font-semibold uppercase tracking-wider truncate" style="color: var(--primary);">Operations</div>
             </div>
         </div>
 
@@ -601,6 +602,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
                     Dashboard
                 </span>
+                <span id="badge-dash-desktop" class="hidden text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);">0</span>
             </button>
             <button class="nav-item" data-view="inventory" onclick="switchView('inventory')">
                 <span class="flex items-center gap-3">
@@ -612,7 +614,7 @@
             <button class="nav-item" data-view="checklists" onclick="switchView('checklists')">
                 <span class="flex items-center gap-3">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                    Checklists
+                    Tasklists
                 </span>
                 <span id="badge-chk-desktop" class="hidden text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--warning);">0</span>
             </button>
@@ -672,8 +674,8 @@
             </svg>
         </div>
         <div class="min-w-0">
-            <div class="font-bold text-sm leading-tight truncate text-main">Gajer Practice</div>
-            <div class="text-[11px] text-muted truncate" id="mobileClock"></div>
+            <div class="font-bold text-sm leading-tight truncate text-main">The Gajer Practice</div>
+            <div class="text-[11px] text-muted truncate">Operations • <span id="mobileClock"></span></div>
         </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0 relative">
@@ -711,7 +713,7 @@
      ========================================================================== -->
 <main class="main-content">
 
-    <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+<!-- ==================== 1. PERSONALIZED DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="view-section active">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
@@ -722,83 +724,86 @@
                 <p class="text-sm text-muted mt-0.5" id="dashboardDateSubtitle"></p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button class="btn btn-secondary" onclick="openRestockModal()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-                    Order List
+                <button class="btn btn-secondary" onclick="switchView('checklists')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    All Tasklists
                 </button>
-                <button class="btn btn-primary" onclick="openItemDrawer()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    Add Supply
+                <button class="btn btn-primary" onclick="switchView('inventory')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                    Open Inventory
                 </button>
             </div>
         </div>
 
-        <!-- 4 KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
-            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('inventory'); setInvFilter('all')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Total Supplies</div>
-                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiTotalItems">0</div>
-                <div class="text-xs text-muted mt-1">Tracked items</div>
+        <!-- Personal Status Strip -->
+        <div id="dashPersonalSummary" class="grid grid-cols-3 gap-3 mb-5">
+            <div class="bg-card border border-warm rounded-2xl p-3.5 shadow-card">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Overdue</div>
+                <div class="text-2xl font-bold mt-0.5" id="dashStatOverdue" style="color: var(--success);">0</div>
             </div>
-            <div id="kpiAlertCard" class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer transition" onclick="switchView('inventory'); setInvFilter('low')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Low / Empty Alerts</div>
-                <div class="text-2xl sm:text-3xl font-bold mt-1" id="kpiAlerts">0</div>
-                <div class="text-xs text-muted mt-1" id="kpiAlertsSub">Stock alerts</div>
+            <div class="bg-card border border-warm rounded-2xl p-3.5 shadow-card">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Due Today</div>
+                <div class="text-2xl font-bold mt-0.5 text-main" id="dashStatToday">0</div>
             </div>
-            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Checklists Progress</div>
-                <div class="text-2xl sm:text-3xl font-bold text-main mt-1" id="kpiChecklistPct">0%</div>
-                <div class="text-xs text-muted mt-1" id="kpiChecklistSub">0 / 0 tasks checked</div>
-            </div>
-            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('logsheet'); setLogFilter('Audit')">
-                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Last Inventory Audit</div>
-                <div class="text-lg sm:text-xl font-bold text-main mt-1.5 truncate" id="kpiLastAuditDate">—</div>
-                <div class="text-xs text-muted mt-1 truncate" id="kpiLastAuditBy">Not logged yet</div>
+            <div class="bg-card border border-warm rounded-2xl p-3.5 shadow-card">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Upcoming</div>
+                <div class="text-2xl font-bold mt-0.5 text-main" id="dashStatUpcoming">0</div>
             </div>
         </div>
 
-        <!-- Inline Quick Inventory Audit Banner -->
-        <div class="bg-card border border-warm rounded-2xl p-4 sm:p-5 mb-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border-left: 4px solid var(--accent);">
-            <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Quick Inventory Audit</div>
-                <div class="text-sm text-main" id="dashLastAuditText">No inventory audit has been logged yet.</div>
+        <!-- Overdue Assignments (Only visible when user has overdue items) -->
+        <div id="dashOverdueSection" class="hidden bg-card border rounded-2xl p-5 mb-5 shadow-card" style="border-color: var(--danger); border-left-width: 4px;">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-base font-bold flex items-center gap-2" style="color: var(--danger);">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
+                    Overdue Tasks
+                </h2>
+                <span id="dashOverdueBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--danger-soft); color: var(--danger);">0</span>
             </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <span class="text-xs font-semibold text-muted">Signing as <strong id="dashSigningInitials" class="text-main"></strong></span>
-                <button type="button" class="btn btn-primary" onclick="submitQuickInventoryAudit()">Log Inventory Audit</button>
-            </div>
+            <div id="dashOverdueList" class="flex flex-col gap-2.5"></div>
         </div>
 
-        <!-- Two-Column Command Overview -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Needs Attention -->
-            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
+        <!-- Two-Column Personal Workspace: Due Today + Upcoming -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col" style="border-top: 4px solid var(--primary);">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base font-bold text-main flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
-                        Needs Attention
+                        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--primary);"></span>
+                        Due Today
                     </h2>
-                    <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="openRestockModal()">Restock Order List →</button>
+                    <span id="dashTodayBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);">0</span>
                 </div>
-                <div id="dashAttentionList" class="flex flex-col gap-2.5 flex-1"></div>
+                <div id="dashTodayList" class="flex flex-col gap-2.5 flex-1"></div>
             </div>
 
-            <!-- Today's Procedures -->
-            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col">
+            <div class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col" style="border-top: 4px solid var(--accent);">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base font-bold text-main flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
-                        Today's Procedures
+                        Upcoming Assigned Tasks
                     </h2>
-                    <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="switchView('checklists')">Go to Checklists →</button>
+                    <span id="dashUpcomingBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--warning);">0</span>
                 </div>
-                <div id="dashProceduresList" class="flex flex-col gap-3 flex-1"></div>
+                <div id="dashUpcomingList" class="flex flex-col gap-2.5 flex-1"></div>
             </div>
+        </div>
+
+        <!-- Recently Completed by Current User -->
+        <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-base font-bold text-main flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background: var(--success);"></span>
+                    Your Recently Completed
+                </h2>
+                <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="switchView('logsheet')">Full Logsheet →</button>
+            </div>
+            <div id="dashCompletedList" class="flex flex-col gap-2"></div>
         </div>
     </section>
 
     <!-- ==================== 2. INVENTORY VIEW ==================== -->
     <section id="view-inventory" class="view-section">
+        <div id="invAssignedAuditBanner" class="hidden mb-5"></div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-main">Inventory Management</h1>
@@ -846,11 +851,11 @@
         <div id="inventoryMobileList" class="md:hidden flex flex-col gap-3"></div>
     </section>
 
-    <!-- ==================== 3. CHECKLISTS VIEW ==================== -->
+<!-- ==================== 3. TASKLISTS VIEW ==================== -->
     <section id="view-checklists" class="view-section">
         <div class="mb-5">
-            <h1 class="text-2xl font-bold tracking-tight text-main">Operational Checklists</h1>
-            <p class="text-sm text-muted">Complete all tasks in a procedure card to unlock one-click sign-off.</p>
+            <h1 class="text-2xl font-bold tracking-tight text-main">Tasklists</h1>
+            <p class="text-sm text-muted">Complete your assigned tasklists or cover for a teammate — check off all steps to unlock sign-off.</p>
         </div>
         <div id="proceduresContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
@@ -902,17 +907,165 @@
         <div id="logMobileList" class="md:hidden flex flex-col gap-2.5"></div>
     </section>
 
-    <!-- ==================== 5. ADMIN SETTINGS VIEW (Admin Role Only) ==================== -->
+<!-- ==================== 5. ADMIN VIEW (Admin Role Only) ==================== -->
     <section id="view-admin" class="view-section">
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-main">Admin Settings</h1>
-            <p class="text-sm text-muted">Manage authorized clinic Google accounts, procedure cards, tasks, and backups.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-main">Admin Command Center</h1>
+                <p class="text-sm text-muted">Monitor stock alerts, assign tasks and recurring schedules, and manage clinic operations.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button class="btn btn-secondary" onclick="openRestockModal()">Order List</button>
+                <button class="btn btn-primary" onclick="openItemDrawer()">+ Add Supply</button>
+            </div>
         </div>
 
-        <!-- Section 1: Authorized Users & Access Control -->
+        <!-- Section 0: Operations Overview (Moved from Dashboard) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div id="adminAlertCard" class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer transition" onclick="switchView('inventory'); setInvFilter('low')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Low / Empty Alerts</div>
+                <div class="text-3xl font-bold mt-1" id="adminKpiAlerts">0</div>
+                <div class="text-xs text-muted mt-1" id="adminKpiAlertsSub">Stock alerts</div>
+            </div>
+            <div class="bg-card border border-warm rounded-2xl p-4 shadow-card cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('logsheet'); setLogFilter('Audit')">
+                <div class="text-xs font-semibold text-muted uppercase tracking-wide">Last Inventory Audit</div>
+                <div class="text-xl font-bold text-main mt-1.5 truncate" id="adminKpiLastAuditDate">—</div>
+                <div class="text-xs text-muted mt-1 truncate" id="adminKpiLastAuditBy">Not logged yet</div>
+            </div>
+        </div>
+
+        <!-- Needs Attention (Moved from Dashboard) -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-main flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
+                    Needs Attention
+                </h2>
+                <button class="text-xs font-semibold hover:underline" style="color: var(--primary);" onclick="openRestockModal()">Restock Order List →</button>
+            </div>
+            <div id="adminAttentionList" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <!-- Section 1: Task Assignments & Auto-Assign Rules -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card" style="border-top: 4px solid var(--accent);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-main">1. Task Assignments &amp; Auto-Assign Schedules</h2>
+                    <p class="text-xs text-muted mt-0.5">Assign one-time tasks with a due date or set up recurring rules (Daily, Weekly, Monthly, Quarterly).</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-secondary" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="triggerGenerateNow()">Run Rules Now</button>
+                    <button type="button" class="btn btn-secondary" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="triggerTestEmail()">📧 Send Test Morning Email</button>
+                </div>
+            </div>
+
+            <!-- 1A. Assign One-Time Task -->
+            <div class="p-4 rounded-xl bg-tint border border-warm mb-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Assign One-Time Task</div>
+                <form id="oneTimeAssignForm" onsubmit="handleCreateOneTimeAssignment(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <select id="otAssignUser" class="input-field" required></select>
+                    <select id="otAssignItem" class="input-field lg:col-span-2" required></select>
+                    <input type="date" id="otAssignDueDate" class="input-field" required>
+                    <button type="submit" class="btn btn-primary">+ Assign Task</button>
+                    <input type="text" id="otAssignNotes" class="input-field sm:col-span-2 lg:col-span-5" placeholder="Optional note for staff member (e.g. Focus on Exam Room 2 supplies)">
+                </form>
+            </div>
+
+            <!-- 1B. Create Recurring Auto-Assign Rule -->
+            <div class="p-4 rounded-xl bg-tint border border-warm mb-5">
+                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Create Recurring Auto-Assign Rule (7-Day Clinic Support)</div>
+                <form id="recurringRuleForm" onsubmit="handleCreateRecurringRule(event)" class="flex flex-col gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <select id="ruleAssignUser" class="input-field" required></select>
+                        <select id="ruleAssignItem" class="input-field lg:col-span-2" required></select>
+                        <select id="ruleFrequency" class="input-field" onchange="updateRuleScheduleUI()">
+                            <option value="Daily">Daily (Pick Days)</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Schedule Controls -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Daily: Multi-day selector (All 7 days) -->
+                        <div id="ruleDaysOfWeekWrap" class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-semibold text-muted mr-1">Days:</span>
+                            <button type="button" class="pill rule-day-pill active" data-day="0" onclick="toggleRuleDayPill(this)">Sun</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="1" onclick="toggleRuleDayPill(this)">Mon</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="2" onclick="toggleRuleDayPill(this)">Tue</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="3" onclick="toggleRuleDayPill(this)">Wed</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="4" onclick="toggleRuleDayPill(this)">Thu</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="5" onclick="toggleRuleDayPill(this)">Fri</button>
+                            <button type="button" class="pill rule-day-pill active" data-day="6" onclick="toggleRuleDayPill(this)">Sat</button>
+                        </div>
+
+                        <!-- Weekly: Single day of week -->
+                        <div id="ruleSingleDayWrap" class="hidden flex items-center gap-2">
+                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Due Every:</label>
+                            <select id="ruleWeeklyDay" class="input-field" style="width: 150px;">
+                                <option value="0">Sunday</option>
+                                <option value="1" selected>Monday</option>
+                                <option value="2">Tuesday</option>
+                                <option value="3">Wednesday</option>
+                                <option value="4">Thursday</option>
+                                <option value="5">Friday</option>
+                                <option value="6">Saturday</option>
+                            </select>
+                        </div>
+
+                        <!-- Quarterly: Month Pattern -->
+                        <div id="ruleQuarterPatternWrap" class="hidden flex items-center gap-2">
+                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Quarter Months:</label>
+                            <select id="ruleQuarterPattern" class="input-field" style="width: 195px;">
+                                <option value="1,4,7,10">Jan / Apr / Jul / Oct</option>
+                                <option value="2,5,8,11">Feb / May / Aug / Nov</option>
+                                <option value="3,6,9,12">Mar / Jun / Sep / Dec</option>
+                            </select>
+                        </div>
+
+                        <!-- Monthly & Quarterly: Day of month -->
+                        <div id="ruleDayOfMonthWrap" class="hidden flex items-center gap-2">
+                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Day of Month:</label>
+                            <select id="ruleDayOfMonth" class="input-field" style="width: 135px;"></select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <input type="text" id="ruleNotes" class="input-field sm:col-span-3" placeholder="Optional recurring note (e.g. Check expiry dates on refrigerated stock)">
+                        <button type="submit" class="btn btn-primary">+ Save Auto-Assign Rule</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 1C. Active Auto-Assign Rules List -->
+            <div class="mb-5">
+                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Active Auto-Assign Rules</div>
+                <div id="adminRulesList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- 1D. All Staff Assignments Tracker -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-muted">Staff Task Assignments</div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="adminAssignFilterUser" class="input-field" style="min-height: 34px; width: 165px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()"></select>
+                        <select id="adminAssignFilterStatus" class="input-field" style="min-height: 34px; width: 145px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()">
+                            <option value="open">Pending &amp; Overdue</option>
+                            <option value="overdue">Overdue Only</option>
+                            <option value="completed">Completed</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="adminAssignmentsList" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+
+        <!-- Section 2: Authorized Users & Access Control -->
         <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card" style="border-top: 4px solid var(--primary);">
-            <h2 class="text-base font-bold text-main mb-1">1. Authorized Users &amp; Access Control</h2>
-            <p class="text-xs text-muted mb-4">Only Google accounts listed and marked Active below can sign into Gajer Operations.</p>
+            <h2 class="text-base font-bold text-main mb-1">2. Authorized Users &amp; Access Control</h2>
+            <p class="text-xs text-muted mb-4">Only Google accounts listed and marked Active below can sign into The Gajer Practice Operations.</p>
 
             <form onsubmit="handleUpsertUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
                 <input type="email" id="userEmailInput" class="input-field lg:col-span-2" placeholder="Clinic Email (e.g. jane@thegajerpractice.com)" required>
@@ -935,25 +1088,26 @@
             <div id="adminUsersList" class="flex flex-col gap-2.5"></div>
         </div>
 
-        <!-- Section 2: Procedure Cards Manager -->
+        <!-- Section 3: Tasklist Cards Manager -->
         <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card">
-            <h2 class="text-base font-bold text-main mb-3">2. Procedure Cards Manager</h2>
+            <h2 class="text-base font-bold text-main mb-3">3. Tasklist Cards Manager</h2>
             <form onsubmit="addProcedure(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
-                <input type="text" id="newProcedureName" class="input-field" placeholder="Procedure Name (e.g. Weekly Deep Clean)" required>
+                <input type="text" id="newProcedureName" class="input-field" placeholder="Tasklist Name (e.g. Weekly Clinic Inventory)" required>
                 <select id="newProcedureFreq" class="input-field">
                     <option value="Daily">Daily</option>
                     <option value="Weekly">Weekly</option>
                     <option value="Monthly">Monthly</option>
+                    <option value="Quarterly">Quarterly</option>
                 </select>
-                <button type="submit" class="btn btn-primary">+ Add Procedure</button>
+                <button type="submit" class="btn btn-primary">+ Add Tasklist</button>
             </form>
             <div id="adminProceduresList" class="flex flex-col gap-2"></div>
         </div>
 
-        <!-- Section 3: Individual Tasks Manager -->
+        <!-- Section 4: Individual Tasks Manager -->
         <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <h2 class="text-base font-bold text-main">3. Individual Tasks Manager</h2>
+                <h2 class="text-base font-bold text-main">4. Individual Tasks Manager</h2>
                 <select id="adminTaskFilter" class="input-field sm:w-64" onchange="renderAdminUI()"></select>
             </div>
             <form onsubmit="addTask(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
@@ -964,9 +1118,9 @@
             <div id="adminTasksList" class="flex flex-col gap-2"></div>
         </div>
 
-        <!-- Section 4: Backup & Connection -->
+        <!-- Section 5: Backup & Connection -->
         <div class="bg-card border border-warm rounded-2xl p-5 shadow-card">
-            <h2 class="text-base font-bold text-main mb-3">4. Backup &amp; Connection</h2>
+            <h2 class="text-base font-bold text-main mb-3">5. Backup &amp; Connection</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                 <div class="p-3 rounded-xl bg-tint border border-warm">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Connected Apps Script URL</div>
@@ -992,6 +1146,7 @@
      ========================================================================== -->
 <nav class="mobile-bottomnav">
     <button class="bnav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <span id="badge-dash-mobile" class="hidden absolute top-1.5 right-3.5 w-2.5 h-2.5 rounded-full" style="background: var(--danger);"></span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         <span>Home</span>
     </button>
@@ -1003,7 +1158,7 @@
     <button class="bnav-item" data-view="checklists" onclick="switchView('checklists')">
         <span id="badge-chk-mobile" class="hidden absolute top-1.5 right-3.5 w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Checklists</span>
+        <span>Tasklists</span>
     </button>
     <button class="bnav-item" data-view="logsheet" onclick="switchView('logsheet')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -1128,7 +1283,9 @@ function getEmptyState() {
         procedures: [],
         tasks: [],
         logs: [],
-        users: []
+        users: [],
+        assignments: [],
+        assignmentRules: []
     };
 }
 
@@ -1223,7 +1380,7 @@ function normalizeData(raw) {
         details: String(l.details || '')
     })) : [];
 
-    const users = Array.isArray(raw?.users) ? raw.users.map(u => ({
+const users = Array.isArray(raw?.users) ? raw.users.map(u => ({
         email: String(u.email || '').toLowerCase(),
         name: String(u.name || ''),
         initials: String(u.initials || '').toUpperCase(),
@@ -1231,7 +1388,80 @@ function normalizeData(raw) {
         active: u.active !== false && String(u.active).toUpperCase() !== 'FALSE'
     })) : [];
 
-    return { inventory, procedures, tasks, logs, users };
+    const assignments = Array.isArray(raw?.assignments) ? raw.assignments.map(a => ({
+        id: String(a.id),
+        ruleId: String(a.ruleId || ''),
+        assigneeEmail: String(a.assigneeEmail || '').trim().toLowerCase(),
+        itemType: String(a.itemType || 'tasklist'),
+        refId: String(a.refId || ''),
+        title: String(a.title || ''),
+        dueDate: String(a.dueDate || '').slice(0, 10),
+        status: String(a.status || 'pending').toLowerCase() === 'completed' ? 'completed' : 'pending',
+        assignedBy: String(a.assignedBy || ''),
+        notes: String(a.notes || ''),
+        createdAt: String(a.createdAt || ''),
+        completedAt: String(a.completedAt || ''),
+        completedBy: String(a.completedBy || '')
+    })) : [];
+
+    const assignmentRules = Array.isArray(raw?.assignmentRules) ? raw.assignmentRules.map(r => ({
+        id: String(r.id),
+        assigneeEmail: String(r.assigneeEmail || '').trim().toLowerCase(),
+        itemType: String(r.itemType || 'tasklist'),
+        refId: String(r.refId || ''),
+        title: String(r.title || ''),
+        frequency: String(r.frequency || 'Daily'),
+        scheduleConfig: String(r.scheduleConfig || ''),
+        notes: String(r.notes || ''),
+        active: r.active !== false && String(r.active).toUpperCase() !== 'FALSE',
+        lastGeneratedDate: String(r.lastGeneratedDate || '').slice(0, 10),
+        createdBy: String(r.createdBy || '')
+    })) : [];
+
+    return { inventory, procedures, tasks, logs, users, assignments, assignmentRules };
+}
+
+function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function parseLocalDate(ymd) {
+    if (!ymd || typeof ymd !== 'string') return null;
+    const parts = ymd.slice(0, 10).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function daysBetweenYmd(fromYmd, toYmd) {
+    const a = parseLocalDate(fromYmd);
+    const b = parseLocalDate(toYmd);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+function formatDueDateDisplay(ymd) {
+    const d = parseLocalDate(ymd);
+    if (!d) return ymd || 'No date';
+    const today = getTodayStr();
+    const diff = daysBetweenYmd(today, ymd);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function getUserDisplayName(email) {
+    const target = String(email || '').trim().toLowerCase();
+    const u = state.users.find(x => x.email === target);
+    return u ? (u.name || u.initials || u.email) : (target.split('@')[0] || 'Staff');
+}
+
+function getMyOpenAssignments() {
+    const myEmail = (currentUser?.email || '').toLowerCase();
+    return state.assignments
+        .filter(a => a.status === 'pending' && a.assigneeEmail === myEmail)
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
 }
 
 function inferLogType(log) {
@@ -1642,8 +1872,25 @@ function isLoggedToday(procName) {
 }
 
 function updateNavBadges() {
+    const today = getTodayStr();
+    const myOpen = getMyOpenAssignments();
+    const overdueCount = myOpen.filter(a => a.dueDate && a.dueDate < today).length;
+    const dueNowCount = myOpen.filter(a => !a.dueDate || a.dueDate <= today).length;
+    const myTasklistDue = myOpen.filter(a => a.itemType === 'tasklist' && (!a.dueDate || a.dueDate <= today)).length;
     const alertCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
-    const pendingProcs = state.procedures.filter(p => !isLoggedToday(p.name)).length;
+
+    const dashDesk = document.getElementById('badge-dash-desktop');
+    if (dashDesk) {
+        dashDesk.textContent = dueNowCount;
+        dashDesk.classList.toggle('hidden', dueNowCount === 0);
+        dashDesk.style.background = overdueCount > 0 ? 'var(--danger-soft)' : 'var(--primary-soft)';
+        dashDesk.style.color = overdueCount > 0 ? 'var(--danger)' : 'var(--primary)';
+    }
+    const dashMob = document.getElementById('badge-dash-mobile');
+    if (dashMob) {
+        dashMob.classList.toggle('hidden', dueNowCount === 0);
+        dashMob.style.background = overdueCount > 0 ? 'var(--danger)' : 'var(--primary)';
+    }
 
     const invDesk = document.getElementById('badge-inv-desktop');
     invDesk.textContent = alertCount;
@@ -1651,9 +1898,9 @@ function updateNavBadges() {
     document.getElementById('badge-inv-mobile').classList.toggle('hidden', alertCount === 0);
 
     const chkDesk = document.getElementById('badge-chk-desktop');
-    chkDesk.textContent = pendingProcs;
-    chkDesk.classList.toggle('hidden', pendingProcs === 0);
-    document.getElementById('badge-chk-mobile').classList.toggle('hidden', pendingProcs === 0);
+    chkDesk.textContent = myTasklistDue;
+    chkDesk.classList.toggle('hidden', myTasklistDue === 0);
+    document.getElementById('badge-chk-mobile').classList.toggle('hidden', myTasklistDue === 0);
 }
 
 /* ============================================================================
@@ -1699,7 +1946,7 @@ function closeConfirmModal(result) {
 }
 
 /* ============================================================================
-   1. COMMAND DASHBOARD
+   1. PERSONALIZED USER DASHBOARD & ASSIGNED INVENTORY AUDITS
    ============================================================================ */
 function renderDashboard() {
     const firstName = (currentUser.name || currentUser.initials || 'Team').split(' ')[0];
@@ -1707,113 +1954,236 @@ function renderDashboard() {
     const greet = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
     document.getElementById('dashboardGreeting').textContent = `${greet}, ${firstName}`;
     document.getElementById('dashUserBadge').textContent = `${currentUser.initials} • ${currentUser.role === 'admin' ? 'Admin' : 'Staff'}`;
-    document.getElementById('dashSigningInitials').textContent = currentUser.initials;
 
-    const alertItems = state.inventory.filter(i => i.qty <= i.alertLevel);
-    const emptyCount = alertItems.filter(i => i.qty === 0).length;
+    const today = getTodayStr();
+    const myEmail = (currentUser.email || '').toLowerCase();
+    const myOpen = getMyOpenAssignments();
 
-    const totalTasks = state.tasks.length;
-    const doneTasks = state.tasks.filter(t => t.done).length;
-    const pctTasks = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    const overdue = myOpen.filter(a => a.dueDate && a.dueDate < today);
+    const dueToday = myOpen.filter(a => !a.dueDate || a.dueDate === today);
+    const upcoming = myOpen.filter(a => a.dueDate && a.dueDate > today);
 
-    const auditLogs = state.logs
-        .filter(l => inferLogType(l) === 'Audit' || l.task === 'Inventory Audit')
-        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    // Personal Status Counters
+    const statOverdue = document.getElementById('dashStatOverdue');
+    statOverdue.textContent = overdue.length;
+    statOverdue.style.color = overdue.length > 0 ? 'var(--danger)' : 'var(--success)';
+    document.getElementById('dashStatToday').textContent = dueToday.length;
+    document.getElementById('dashStatUpcoming').textContent = upcoming.length;
 
-    // KPI Cards
-    document.getElementById('kpiTotalItems').textContent = state.inventory.length;
-    const kpiAlerts = document.getElementById('kpiAlerts');
-    const kpiAlertCard = document.getElementById('kpiAlertCard');
-    kpiAlerts.textContent = alertItems.length;
-    document.getElementById('kpiAlertsSub').textContent = emptyCount > 0 ? `${emptyCount} empty • ${alertItems.length - emptyCount} low` : 'Low & empty stock';
-    if (alertItems.length > 0) {
-        kpiAlerts.style.color = 'var(--danger)';
-        kpiAlertCard.style.borderColor = 'var(--danger)';
+    // Overdue Section
+    const overdueSec = document.getElementById('dashOverdueSection');
+    overdueSec.classList.toggle('hidden', overdue.length === 0);
+    document.getElementById('dashOverdueBadge').textContent = overdue.length;
+    document.getElementById('dashOverdueList').innerHTML = overdue.map(a => renderAssignmentCard(a, 'overdue')).join('');
+
+    // Due Today Section
+    document.getElementById('dashTodayBadge').textContent = dueToday.length;
+    const todayList = document.getElementById('dashTodayList');
+    todayList.innerHTML = dueToday.length === 0
+        ? `<div class="text-sm text-muted py-8 text-center rounded-xl bg-tint border border-warm">✓ You have no tasks due today.</div>`
+        : dueToday.map(a => renderAssignmentCard(a, 'today')).join('');
+
+    // Upcoming Section
+    document.getElementById('dashUpcomingBadge').textContent = upcoming.length;
+    const upcomingList = document.getElementById('dashUpcomingList');
+    upcomingList.innerHTML = upcoming.length === 0
+        ? `<div class="text-sm text-muted py-8 text-center rounded-xl bg-tint border border-warm">No upcoming scheduled tasks on your plate yet.</div>`
+        : upcoming.map(a => renderAssignmentCard(a, 'upcoming')).join('');
+
+    // Recently Completed by Current User (Assignments + Recent Personal Logs)
+    const myRecentDone = state.assignments
+        .filter(a => a.status === 'completed' && (a.assigneeEmail === myEmail || a.completedBy === currentUser.initials))
+        .sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0))
+        .slice(0, 5);
+
+    const compList = document.getElementById('dashCompletedList');
+    if (myRecentDone.length === 0) {
+        compList.innerHTML = `<div class="text-sm text-muted py-5 text-center rounded-xl bg-tint border border-warm">Completed assigned tasks will appear here.</div>`;
     } else {
-        kpiAlerts.style.color = 'var(--success)';
-        kpiAlertCard.style.borderColor = 'var(--border)';
-    }
-
-    document.getElementById('kpiChecklistPct').textContent = `${pctTasks}%`;
-    document.getElementById('kpiChecklistSub').textContent = `${doneTasks} / ${totalTasks} tasks checked`;
-
-    if (auditLogs.length > 0) {
-        const d = new Date(auditLogs[0].timestamp);
-        const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('kpiLastAuditDate').textContent = dateStr;
-        document.getElementById('kpiLastAuditBy').textContent = `${timeStr} by ${auditLogs[0].initials}`;
-        document.getElementById('dashLastAuditText').innerHTML =
-            `Last inventory audit completed on <strong>${d.toLocaleDateString()} at ${timeStr}</strong> by <strong>${escapeHtml(auditLogs[0].initials)}</strong>.`;
-    } else {
-        document.getElementById('kpiLastAuditDate').textContent = 'None';
-        document.getElementById('kpiLastAuditBy').textContent = 'Not logged yet';
-        document.getElementById('dashLastAuditText').textContent = 'No inventory audit has been logged yet.';
-    }
-
-    // Needs Attention
-    const attList = document.getElementById('dashAttentionList');
-    if (alertItems.length === 0) {
-        attList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">✓ All clinic supplies are adequately stocked.</div>`;
-    } else {
-        attList.innerHTML = alertItems.map(item => {
-            const isEmpty = item.qty === 0;
+        compList.innerHTML = myRecentDone.map(a => {
+            const when = a.completedAt
+                ? new Date(a.completedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' • ' +
+                  new Date(a.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : '';
+            const coveredNote = a.assigneeEmail !== myEmail
+                ? ` • Covered for ${escapeHtml(getUserDisplayName(a.assigneeEmail))}`
+                : (a.completedBy && a.completedBy !== currentUser.initials ? ` • Covered by ${escapeHtml(a.completedBy)}` : '');
             return `
-            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warm bg-tint">
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-tint border border-warm">
                 <div class="min-w-0">
-                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(item.name)}</div>
-                    <div class="text-xs font-medium mt-0.5" style="color: ${isEmpty ? 'var(--danger)' : 'var(--warning)'};">
-                        ${isEmpty ? '🚨 Empty' : `⚠️ Low • ${item.qty} ${escapeHtml(item.unit)} left (Alert ≤ ${item.alertLevel})`}
-                    </div>
+                    <div class="text-sm font-semibold text-main truncate">✓ ${escapeHtml(a.title)}</div>
+                    <div class="text-xs text-muted mt-0.5">${when}${coveredNote}</div>
                 </div>
-                <button class="btn btn-primary shrink-0" style="min-height: 36px; padding: 0.38rem 0.8rem; font-size: 0.8rem;"
-                        data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, 1)">+1 Restock</button>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--success-soft); color: var(--success);">Done</span>
             </div>`;
         }).join('');
     }
 
-    // Today's Procedures
-    const procList = document.getElementById('dashProceduresList');
-    if (state.procedures.length === 0) {
-        procList.innerHTML = `<div class="text-sm text-muted py-7 text-center rounded-xl bg-tint border border-warm">No procedures configured yet.</div>`;
-    } else {
-        procList.innerHTML = state.procedures.map(proc => {
-            const pTasks = state.tasks.filter(t => String(t.procedureId) === String(proc.id));
-            const doneCount = pTasks.filter(t => t.done).length;
-            const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
-            const loggedToday = isLoggedToday(proc.name);
-            return `
-            <div class="p-3.5 rounded-xl border border-warm bg-tint cursor-pointer hover:border-[var(--primary)] transition" onclick="switchView('checklists')">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="font-semibold text-sm text-main truncate">${escapeHtml(proc.name)}</span>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0"
-                          style="background: ${loggedToday ? 'var(--success-soft)' : 'var(--accent-soft)'}; color: ${loggedToday ? 'var(--success)' : 'var(--warning)'};">
-                        ${loggedToday ? '✓ Logged Today' : escapeHtml(proc.frequency || 'Daily')}
-                    </span>
-                </div>
-                <div class="w-full h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border);">
-                    <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${pct === 100 ? 'var(--success)' : 'var(--primary)'};"></div>
-                </div>
-                <div class="text-xs text-muted">${doneCount} / ${pTasks.length} done</div>
-            </div>`;
-        }).join('');
-    }
+    // Also keep the Inventory Audit completion banner synced
+    renderInventoryAuditBanner();
 }
 
-function submitQuickInventoryAudit() {
+function renderAssignmentCard(a, bucket) {
+    const today = getTodayStr();
+    const isAudit = a.itemType === 'inventory_audit';
+    let progressHtml = '';
+
+    if (!isAudit && a.refId) {
+        const pTasks = state.tasks.filter(t => String(t.procedureId) === String(a.refId));
+        const doneCount = pTasks.filter(t => t.done).length;
+        const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
+        progressHtml = `
+            <div class="flex items-center gap-2 mt-2">
+                <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--border);">
+                    <div class="h-full rounded-full" style="width: ${pct}%; background: ${pct === 100 ? 'var(--success)' : 'var(--primary)'};"></div>
+                </div>
+                <span class="text-[11px] font-semibold text-muted">${doneCount}/${pTasks.length}</span>
+            </div>`;
+    }
+
+    let dueLabel = formatDueDateDisplay(a.dueDate);
+    let badgeStyle = 'background: var(--primary-soft); color: var(--primary);';
+    if (bucket === 'overdue') {
+        const lateDays = daysBetweenYmd(a.dueDate, today);
+        dueLabel = lateDays === 1 ? '1 day overdue' : `${lateDays} days overdue`;
+        badgeStyle = 'background: var(--danger-soft); color: var(--danger);';
+    } else if (bucket === 'upcoming') {
+        dueLabel = `Due ${dueLabel}`;
+        badgeStyle = 'background: var(--accent-soft); color: var(--warning);';
+    } else {
+        dueLabel = 'Due Today';
+    }
+
+    const typeTag = isAudit ? 'Inventory Audit' : 'Tasklist';
+    const actionLabel = isAudit ? 'Review & Sign Off →' : 'Open Tasklist →';
+    const btnClass = bucket === 'overdue' ? 'btn-danger' : (bucket === 'today' ? 'btn-primary' : 'btn-secondary');
+
+    return `
+    <div class="p-3.5 rounded-xl border border-warm bg-tint flex flex-col gap-2">
+        <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-card border border-warm text-muted">${typeTag}</span>
+                    ${a.ruleId ? `<span class="text-[10px] font-semibold text-muted">↻ Recurring</span>` : ''}
+                </div>
+                <div class="font-bold text-sm text-main">${escapeHtml(a.title)}</div>
+                ${a.notes ? `<div class="text-xs text-muted mt-0.5">${escapeHtml(a.notes)}</div>` : ''}
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" style="${badgeStyle}">${escapeHtml(dueLabel)}</span>
+        </div>
+        ${progressHtml}
+        <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-muted">${a.assignedBy ? `Assigned by ${escapeHtml(a.assignedBy)}` : ''}</span>
+            <button type="button" class="btn ${btnClass}" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;"
+                    data-aid="${escapeHtml(a.id)}" onclick="openAssignedTask(this.dataset.aid)">
+                ${actionLabel}
+            </button>
+        </div>
+    </div>`;
+}
+
+function openAssignedTask(assignmentId) {
+    const a = state.assignments.find(x => String(x.id) === String(assignmentId));
+    if (!a) return;
+
+    if (a.itemType === 'inventory_audit') {
+        switchView('inventory');
+        renderInventoryAuditBanner();
+        return;
+    }
+
+    switchView('checklists');
+    setTimeout(() => {
+        const card = document.getElementById(`card_${a.refId}`);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('celebrate-shimmer');
+            setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
+        }
+    }, 80);
+}
+
+function renderInventoryAuditBanner() {
+    const banner = document.getElementById('invAssignedAuditBanner');
+    if (!banner || !currentUser) return;
+
+    const today = getTodayStr();
+    const myEmail = (currentUser.email || '').toLowerCase();
+
+    // Show user's own open Inventory Audit first; otherwise show a teammate's overdue/due-today audit so someone can cover
+    let activeAudit = state.assignments
+        .filter(a => a.status === 'pending' && a.itemType === 'inventory_audit' && a.assigneeEmail === myEmail)
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))[0];
+
+    let isCovering = false;
+    if (!activeAudit) {
+        activeAudit = state.assignments
+            .filter(a => a.status === 'pending' && a.itemType === 'inventory_audit' && (!a.dueDate || a.dueDate <= today))
+            .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))[0];
+        if (activeAudit) isCovering = true;
+    }
+
+    if (!activeAudit) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+    }
+
+    const isOverdue = activeAudit.dueDate && activeAudit.dueDate < today;
+    const dueText = isOverdue
+        ? `Overdue (was due ${formatDueDateDisplay(activeAudit.dueDate)})`
+        : `Due ${formatDueDateDisplay(activeAudit.dueDate)}`;
+    const ownerLine = isCovering
+        ? `Assigned to ${escapeHtml(getUserDisplayName(activeAudit.assigneeEmail))} — you can complete this to cover.`
+        : `Verify stock counts below, then click to sign off your assigned audit.`;
+
+    banner.classList.remove('hidden');
+    banner.innerHTML = `
+        <div class="bg-card border rounded-2xl p-4 sm:p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+             style="border-color: ${isOverdue ? 'var(--danger)' : 'var(--accent)'}; border-left-width: 4px;">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider" style="color: ${isOverdue ? 'var(--danger)' : 'var(--warning)'};">
+                        ${escapeHtml(activeAudit.title || 'Inventory Audit')} • ${escapeHtml(dueText)}
+                    </span>
+                </div>
+                <div class="text-sm text-main">${ownerLine}</div>
+                ${activeAudit.notes ? `<div class="text-xs text-muted mt-1">Note: ${escapeHtml(activeAudit.notes)}</div>` : ''}
+            </div>
+            <button type="button" class="btn ${isOverdue ? 'btn-danger' : 'btn-primary'} shrink-0"
+                    data-aid="${escapeHtml(activeAudit.id)}" onclick="completeAssignedInventoryAudit(this.dataset.aid)">
+                Complete Audit as ${escapeHtml(currentUser.initials)}
+            </button>
+        </div>`;
+}
+
+function completeAssignedInventoryAudit(assignmentId) {
+    const a = state.assignments.find(x => String(x.id) === String(assignmentId));
     const lowCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
+    const myEmail = (currentUser.email || '').toLowerCase();
+    const coveredText = (a && a.assigneeEmail && a.assigneeEmail !== myEmail)
+        ? ` • Covered for ${getUserDisplayName(a.assigneeEmail)}`
+        : '';
+
+    const now = new Date().toISOString();
     const logEntry = {
         id: String(Date.now()),
-        timestamp: new Date().toISOString(),
+        timestamp: now,
         initials: currentUser.initials,
         type: 'Audit',
-        task: 'Inventory Audit',
-        details: `${state.inventory.length} items verified (${lowCount} low/empty)`
+        task: (a && a.title) || 'Inventory Audit',
+        details: `${state.inventory.length} items verified (${lowCount} low/empty)${coveredText}`
     };
+
+    if (a) {
+        a.status = 'completed';
+        a.completedAt = now;
+        a.completedBy = currentUser.initials;
+    }
     state.logs.unshift(logEntry);
     renderAll();
-    showToast(`✓ Inventory Audit logged as ${currentUser.initials}`);
-    apiPost('appendLog', { logEntry });
+    showToast(`✓ Inventory Audit completed as ${currentUser.initials}`);
+    apiPost('completeAssignment', { assignmentId: a ? a.id : '', logEntry });
 }
 
 /* ============================================================================
@@ -2111,20 +2481,73 @@ function exportRestockCSV() {
 }
 
 /* ============================================================================
-   3. OPERATIONAL CHECKLISTS
+   3. TASKLISTS (WITH PERSONAL ASSIGNMENTS & TEAMMATE COVERAGE)
    ============================================================================ */
+function findTargetAssignmentForProcedure(procId) {
+    const today = getTodayStr();
+    const myEmail = (currentUser?.email || '').toLowerCase();
+    const openForProc = state.assignments
+        .filter(a => a.status === 'pending' && a.itemType === 'tasklist' && String(a.refId) === String(procId))
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+    // 1. Prefer current user's earliest open assignment
+    const mine = openForProc.find(a => a.assigneeEmail === myEmail);
+    if (mine) return { assignment: mine, isMine: true, isCovering: false };
+
+    // 2. Otherwise surface a teammate's overdue or due-today assignment so anyone can cover
+    const teamDue = openForProc.find(a => !a.dueDate || a.dueDate <= today);
+    if (teamDue) return { assignment: teamDue, isMine: false, isCovering: true };
+
+    return { assignment: null, isMine: false, isCovering: false };
+}
+
 function renderChecklists() {
     const container = document.getElementById('proceduresContainer');
     if (state.procedures.length === 0) {
-        container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No procedure cards yet.</div>`;
+        container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No tasklists configured yet.</div>`;
         return;
     }
 
-    container.innerHTML = state.procedures.map(proc => {
+    const today = getTodayStr();
+    // Sort so tasklists assigned to the current user appear first
+    const orderedProcs = [...state.procedures].sort((a, b) => {
+        const aa = findTargetAssignmentForProcedure(a.id);
+        const bb = findTargetAssignmentForProcedure(b.id);
+        const score = x => x.isMine ? 0 : (x.isCovering ? 1 : 2);
+        return score(aa) - score(bb);
+    });
+
+    container.innerHTML = orderedProcs.map(proc => {
         const pTasks = state.tasks.filter(t => String(t.procedureId) === String(proc.id));
         const doneCount = pTasks.filter(t => t.done).length;
         const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
         const allDone = pTasks.length > 0 && doneCount === pTasks.length;
+
+        const { assignment, isMine, isCovering } = findTargetAssignmentForProcedure(proc.id);
+        let assignBannerHtml = '';
+        let topBorderColor = 'var(--accent)';
+
+        if (assignment) {
+            const isOverdue = assignment.dueDate && assignment.dueDate < today;
+            if (isMine) {
+                topBorderColor = isOverdue ? 'var(--danger)' : 'var(--primary)';
+                const badgeBg = isOverdue ? 'var(--danger-soft)' : 'var(--primary-soft)';
+                const badgeCol = isOverdue ? 'var(--danger)' : 'var(--primary)';
+                const dueTxt = isOverdue ? `Overdue (${formatDueDateDisplay(assignment.dueDate)})` : `Due ${formatDueDateDisplay(assignment.dueDate)}`;
+                assignBannerHtml = `
+                    <div class="mb-3 px-3 py-2 rounded-xl text-xs font-semibold flex flex-col gap-0.5" style="background: ${badgeBg}; color: ${badgeCol};">
+                        <div>Assigned to You • ${escapeHtml(dueTxt)}</div>
+                        ${assignment.notes ? `<div class="font-normal opacity-90">${escapeHtml(assignment.notes)}</div>` : ''}
+                    </div>`;
+            } else if (isCovering) {
+                const ownerName = getUserDisplayName(assignment.assigneeEmail);
+                const dueTxt = (assignment.dueDate && assignment.dueDate < today) ? 'Overdue' : 'Due Today';
+                assignBannerHtml = `
+                    <div class="mb-3 px-3 py-2 rounded-xl text-xs bg-tint border border-warm text-muted">
+                        Assigned to <strong class="text-main">${escapeHtml(ownerName)}</strong> (${dueTxt}) — sign off to cover if needed.
+                    </div>`;
+            }
+        }
 
         const lastLog = [...state.logs]
             .filter(l => l.task === proc.name)
@@ -2134,7 +2557,7 @@ function renderChecklists() {
             : 'Not logged yet';
 
         const tasksHtml = pTasks.length === 0
-            ? `<p class="text-sm text-muted italic py-3">No tasks assigned yet.</p>`
+            ? `<p class="text-sm text-muted italic py-3">No tasks added yet.</p>`
             : pTasks.map(t => `
                 <li class="flex items-start gap-3 py-3 border-b border-warm last:border-b-0">
                     <input type="checkbox" id="chk_${escapeHtml(t.id)}" class="custom-check mt-0.5"
@@ -2143,13 +2566,18 @@ function renderChecklists() {
                 </li>
             `).join('');
 
+        const signOffLabel = isCovering
+            ? `Cover & Sign Off (${escapeHtml(currentUser.initials)})`
+            : `Sign Off as ${escapeHtml(currentUser.initials)}`;
+
         return `
-        <div id="card_${escapeHtml(proc.id)}" class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col justify-between" style="border-top: 4px solid var(--accent);">
+        <div id="card_${escapeHtml(proc.id)}" class="bg-card border border-warm rounded-2xl p-5 shadow-card flex flex-col justify-between" style="border-top: 4px solid ${topBorderColor};">
             <div>
                 <div class="flex items-start justify-between gap-2 mb-2.5">
                     <h3 class="text-base font-bold text-main">${escapeHtml(proc.name)}</h3>
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--warning);">${escapeHtml(proc.frequency || 'Daily')}</span>
                 </div>
+                ${assignBannerHtml}
                 <div class="flex items-center gap-2.5 mb-4">
                     <div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background: var(--surface-tint);">
                         <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${allDone ? 'var(--success)' : 'var(--primary)'};"></div>
@@ -2163,7 +2591,7 @@ function renderChecklists() {
                 <div class="text-xs text-muted">${lastLogHtml}</div>
                 <button type="button" class="btn btn-primary shrink-0" ${allDone ? '' : 'disabled'}
                         data-procid="${escapeHtml(proc.id)}" onclick="completeProcedure(this.dataset.procid)">
-                    Sign Off as ${escapeHtml(currentUser.initials)}
+                    ${signOffLabel}
                 </button>
             </div>
         </div>`;
@@ -2183,14 +2611,26 @@ function completeProcedure(procId) {
     const pTasks = state.tasks.filter(t => String(t.procedureId) === String(procId));
     if (!proc || pTasks.length === 0 || !pTasks.every(t => t.done)) return;
 
+    const { assignment, isCovering } = findTargetAssignmentForProcedure(procId);
+    const now = new Date().toISOString();
+    const coverDetail = isCovering && assignment
+        ? ` • Covered for ${getUserDisplayName(assignment.assigneeEmail)}`
+        : '';
+
     const logEntry = {
         id: String(Date.now()),
-        timestamp: new Date().toISOString(),
+        timestamp: now,
         initials: currentUser.initials,
         type: 'Procedure',
         task: proc.name,
-        details: `Completed all ${pTasks.length} tasks (${proc.frequency || 'Daily'})`
+        details: `Completed all ${pTasks.length} tasks (${proc.frequency || 'Daily'})${coverDetail}`
     };
+
+    if (assignment) {
+        assignment.status = 'completed';
+        assignment.completedAt = now;
+        assignment.completedBy = currentUser.initials;
+    }
 
     state.logs.unshift(logEntry);
     pTasks.forEach(t => t.done = false);
@@ -2201,8 +2641,12 @@ function completeProcedure(procId) {
         card.classList.add('celebrate-shimmer');
         setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
     }
-    showToast(`✓ Signed off "${proc.name}" as ${currentUser.initials}`);
-    apiPost('completeProcedure', { procedureId: proc.id, logEntry });
+    showToast(`✓ Signed off "${proc.name}" as ${currentUser.initials}${isCovering ? ' (covered)' : ''}`);
+    apiPost('completeProcedure', {
+        procedureId: proc.id,
+        assignmentId: assignment ? assignment.id : '',
+        logEntry
+    });
 }
 
 /* ============================================================================
@@ -2281,18 +2725,31 @@ function renderLogs() {
 }
 
 /* ============================================================================
-   5. ADMIN SETTINGS (ADMIN ROLE ONLY)
+   5. ADMIN COMMAND CENTER (ADMIN ROLE ONLY)
    ============================================================================ */
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const QUARTER_LABELS = {
+    '1,4,7,10': 'Jan / Apr / Jul / Oct',
+    '2,5,8,11': 'Feb / May / Aug / Nov',
+    '3,6,9,12': 'Mar / Jun / Sep / Dec'
+};
+
 function countActiveAdmins() {
     return state.users.filter(u => u.role === 'admin' && u.active).length;
 }
 
 function renderAdminUI() {
+    renderAdminOperationsOverview();
+    populateAdminAssignmentControls();
+    renderAdminRules();
+    renderAdminAssignments();
+
     // Connection Info
     document.getElementById('adminInfoScriptUrl').textContent = getScriptUrl() || 'Not configured';
     document.getElementById('adminInfoClientId').textContent = getGoogleClientId() || 'Not configured';
 
-    // Section 1: Users List
+    // Section 2: Users List
     document.getElementById('adminUsersList').innerHTML = state.users.map(u => {
         const isSelf = u.email.toLowerCase() === (currentUser.email || '').toLowerCase();
         return `
@@ -2325,14 +2782,14 @@ function renderAdminUI() {
         </div>`;
     }).join('') || `<div class="text-sm text-muted py-2">No authorized users yet.</div>`;
 
-    // Section 2: Procedures List
+    // Section 3: Tasklists Manager
     document.getElementById('adminProceduresList').innerHTML = state.procedures.map(p => {
         if (editProcId === p.id) {
             return `
             <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-tint border border-warm">
                 <input type="text" id="editProcName_${escapeHtml(p.id)}" class="input-field flex-1" value="${escapeHtml(p.name)}">
-                <select id="editProcFreq_${escapeHtml(p.id)}" class="input-field" style="width: 125px;">
-                    ${['Daily', 'Weekly', 'Monthly'].map(f => `<option value="${f}" ${p.frequency === f ? 'selected' : ''}>${f}</option>`).join('')}
+                <select id="editProcFreq_${escapeHtml(p.id)}" class="input-field" style="width: 130px;">
+                    ${['Daily', 'Weekly', 'Monthly', 'Quarterly'].map(f => `<option value="${f}" ${p.frequency === f ? 'selected' : ''}>${f}</option>`).join('')}
                 </select>
                 <button class="btn btn-primary" data-id="${escapeHtml(p.id)}" onclick="saveProcedureEdit(this.dataset.id)">Save</button>
                 <button class="btn btn-secondary" onclick="editProcId=null;renderAdminUI()">Cancel</button>
@@ -2349,15 +2806,15 @@ function renderAdminUI() {
                 <button class="btn btn-danger" style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.78rem;" data-id="${escapeHtml(p.id)}" onclick="deleteProcedure(this.dataset.id)">Delete</button>
             </div>
         </div>`;
-    }).join('') || `<div class="text-sm text-muted py-2">No procedures yet.</div>`;
+    }).join('') || `<div class="text-sm text-muted py-2">No tasklists yet.</div>`;
 
-    // Section 3: Tasks Manager
+    // Section 4: Tasks Manager
     const procOpts = state.procedures.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
-    document.getElementById('newTaskProcedureId').innerHTML = procOpts || `<option disabled selected>No procedures</option>`;
+    document.getElementById('newTaskProcedureId').innerHTML = procOpts || `<option disabled selected>No tasklists</option>`;
 
     const filterSel = document.getElementById('adminTaskFilter');
     const prevFilter = filterSel.value || 'all';
-    filterSel.innerHTML = `<option value="all">All Procedures</option>` + procOpts;
+    filterSel.innerHTML = `<option value="all">All Tasklists</option>` + procOpts;
     filterSel.value = (prevFilter === 'all' || state.procedures.some(p => p.id === prevFilter)) ? prevFilter : 'all';
 
     const visibleTasks = state.tasks.filter(t => filterSel.value === 'all' || String(t.procedureId) === String(filterSel.value));
@@ -2386,6 +2843,385 @@ function renderAdminUI() {
             </div>
         </div>`;
     }).join('') || `<div class="text-sm text-muted py-2">No tasks in this category.</div>`;
+}
+
+function renderAdminOperationsOverview() {
+    const alertItems = state.inventory.filter(i => i.qty <= i.alertLevel);
+    const emptyCount = alertItems.filter(i => i.qty === 0).length;
+
+    const kpiAlerts = document.getElementById('adminKpiAlerts');
+    const alertCard = document.getElementById('adminAlertCard');
+    kpiAlerts.textContent = alertItems.length;
+    document.getElementById('adminKpiAlertsSub').textContent = emptyCount > 0
+        ? `${emptyCount} empty • ${alertItems.length - emptyCount} low`
+        : 'Low & empty stock';
+    if (alertItems.length > 0) {
+        kpiAlerts.style.color = 'var(--danger)';
+        alertCard.style.borderColor = 'var(--danger)';
+    } else {
+        kpiAlerts.style.color = 'var(--success)';
+        alertCard.style.borderColor = 'var(--border)';
+    }
+
+    const auditLogs = state.logs
+        .filter(l => inferLogType(l) === 'Audit' || l.task === 'Inventory Audit')
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    if (auditLogs.length > 0) {
+        const d = new Date(auditLogs[0].timestamp);
+        document.getElementById('adminKpiLastAuditDate').textContent = d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('adminKpiLastAuditBy').textContent =
+            `${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} by ${auditLogs[0].initials}`;
+    } else {
+        document.getElementById('adminKpiLastAuditDate').textContent = 'None';
+        document.getElementById('adminKpiLastAuditBy').textContent = 'Not logged yet';
+    }
+
+    const attList = document.getElementById('adminAttentionList');
+    if (alertItems.length === 0) {
+        attList.innerHTML = `<div class="text-sm text-muted py-6 text-center rounded-xl bg-tint border border-warm">✓ All clinic supplies are adequately stocked.</div>`;
+    } else {
+        attList.innerHTML = alertItems.map(item => {
+            const isEmpty = item.qty === 0;
+            return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warm bg-tint">
+                <div class="min-w-0">
+                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(item.name)}</div>
+                    <div class="text-xs font-medium mt-0.5" style="color: ${isEmpty ? 'var(--danger)' : 'var(--warning)'};">
+                        ${isEmpty ? '🚨 Empty' : `⚠️ Low • ${item.qty} ${escapeHtml(item.unit)} left (Alert ≤ ${item.alertLevel})`}
+                    </div>
+                </div>
+                <button class="btn btn-primary shrink-0" style="min-height: 36px; padding: 0.38rem 0.8rem; font-size: 0.8rem;"
+                        data-id="${escapeHtml(item.id)}" onclick="adjustItemQty(this.dataset.id, 1)">+1 Restock</button>
+            </div>`;
+        }).join('');
+    }
+}
+
+function populateAdminAssignmentControls() {
+    const activeUsers = state.users.filter(u => u.active);
+    const userOpts = activeUsers.map(u =>
+        `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.initials)})</option>`
+    ).join('') || `<option value="" disabled selected>No active users</option>`;
+
+    const itemOpts = `<option value="inventory_audit|INVENTORY_AUDIT">📋 Inventory Audit (Full Clinic Stock)</option>` +
+        state.procedures.map(p =>
+            `<option value="tasklist|${escapeHtml(p.id)}">✓ ${escapeHtml(p.name)}</option>`
+        ).join('');
+
+    ['otAssignUser', 'ruleAssignUser'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = userOpts;
+        if (prev && activeUsers.some(u => u.email === prev)) sel.value = prev;
+    });
+
+    ['otAssignItem', 'ruleAssignItem'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = itemOpts;
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    });
+
+    const dueInput = document.getElementById('otAssignDueDate');
+    if (dueInput && !dueInput.value) {
+        dueInput.value = getTodayStr();
+    }
+
+    const domSel = document.getElementById('ruleDayOfMonth');
+    if (domSel && domSel.options.length === 0) {
+        let html = '';
+        for (let d = 1; d <= 28; d++) {
+            html += `<option value="${d}">Day ${d}</option>`;
+        }
+        html += `<option value="last">Last day of month</option>`;
+        domSel.innerHTML = html;
+    }
+
+    const filterUserSel = document.getElementById('adminAssignFilterUser');
+    if (filterUserSel) {
+        const prev = filterUserSel.value || 'all';
+        filterUserSel.innerHTML = `<option value="all">All Staff</option>` +
+            state.users.map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || u.email)}</option>`).join('');
+        filterUserSel.value = (prev === 'all' || state.users.some(u => u.email === prev)) ? prev : 'all';
+    }
+
+    updateRuleScheduleUI();
+}
+
+function toggleRuleDayPill(btn) {
+    btn.classList.toggle('active');
+}
+
+function updateRuleScheduleUI() {
+    const freq = document.getElementById('ruleFrequency')?.value || 'Daily';
+    document.getElementById('ruleDaysOfWeekWrap')?.classList.toggle('hidden', freq !== 'Daily');
+    document.getElementById('ruleSingleDayWrap')?.classList.toggle('hidden', freq !== 'Weekly');
+    document.getElementById('ruleQuarterPatternWrap')?.classList.toggle('hidden', freq !== 'Quarterly');
+    document.getElementById('ruleDayOfMonthWrap')?.classList.toggle('hidden', freq !== 'Monthly' && freq !== 'Quarterly');
+}
+
+function formatRuleScheduleLabel(rule) {
+    const freq = rule.frequency || 'Daily';
+    const cfg = String(rule.scheduleConfig || '');
+
+    if (freq === 'Daily') {
+        const days = cfg.split(',').map(Number).filter(n => !isNaN(n) && n >= 0 && n <= 6).sort((a, b) => a - b);
+        if (days.length === 7 || days.length === 0) return 'Daily • Every day (Sun–Sat)';
+        if (days.join(',') === '1,2,3,4,5') return 'Daily • Mon–Fri';
+        return `Daily • ${days.map(d => DAY_SHORT[d]).join(', ')}`;
+    }
+    if (freq === 'Weekly') {
+        const d = parseInt(cfg, 10);
+        return `Weekly • Every ${DAY_FULL[isNaN(d) ? 1 : d]}`;
+    }
+    if (freq === 'Monthly') {
+        return cfg === 'last' ? 'Monthly • Last day of month' : `Monthly • Day ${cfg || 1}`;
+    }
+    if (freq === 'Quarterly') {
+        const [monthsPart, dayPart] = cfg.split('|');
+        const mLabel = QUARTER_LABELS[monthsPart] || monthsPart || 'Jan / Apr / Jul / Oct';
+        const dLabel = dayPart === 'last' ? 'Last day' : `Day ${dayPart || 1}`;
+        return `Quarterly • ${mLabel} (${dLabel})`;
+    }
+    return freq;
+}
+
+function renderAdminRules() {
+    const container = document.getElementById('adminRulesList');
+    if (!container) return;
+
+    if (state.assignmentRules.length === 0) {
+        container.innerHTML = `<div class="text-sm text-muted py-3 text-center rounded-xl bg-tint border border-warm">No recurring auto-assign rules configured yet.</div>`;
+        return;
+    }
+
+    container.innerHTML = state.assignmentRules.map(r => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-tint border border-warm">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-sm text-main">${escapeHtml(r.title)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(getUserDisplayName(r.assigneeEmail))}</span>
+                    ${!r.active ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--danger-soft); color: var(--danger);">Paused</span>` : ''}
+                </div>
+                <div class="text-xs text-muted mt-1">↻ ${escapeHtml(formatRuleScheduleLabel(r))}${r.notes ? ` • ${escapeHtml(r.notes)}` : ''}</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" class="switch-btn ${r.active ? 'on' : ''}" title="${r.active ? 'Active — click to pause' : 'Paused — click to resume'}"
+                        data-id="${escapeHtml(r.id)}" onclick="toggleRuleActive(this.dataset.id)" aria-label="Toggle rule"></button>
+                <button type="button" class="btn-icon" style="min-width: 34px; min-height: 34px; color: var(--danger);"
+                        data-id="${escapeHtml(r.id)}" onclick="deleteAssignmentRule(this.dataset.id)" title="Delete rule">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderAdminAssignments() {
+    const container = document.getElementById('adminAssignmentsList');
+    if (!container) return;
+
+    const today = getTodayStr();
+    const userFilter = document.getElementById('adminAssignFilterUser')?.value || 'all';
+    const statusFilter = document.getElementById('adminAssignFilterStatus')?.value || 'open';
+
+    const filtered = state.assignments.filter(a => {
+        if (userFilter !== 'all' && a.assigneeEmail !== userFilter) return false;
+        if (statusFilter === 'open' && a.status !== 'pending') return false;
+        if (statusFilter === 'overdue' && !(a.status === 'pending' && a.dueDate && a.dueDate < today)) return false;
+        if (statusFilter === 'completed' && a.status !== 'completed') return false;
+        return true;
+    }).sort((a, b) => {
+        if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+        if (a.status === 'pending') return (a.dueDate || '').localeCompare(b.dueDate || '');
+        return new Date(b.completedAt || 0) - new Date(a.completedAt || 0);
+    }).slice(0, 40);
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-sm text-muted py-4 text-center rounded-xl bg-tint border border-warm">No matching task assignments.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(a => {
+        const isDone = a.status === 'completed';
+        const isOverdue = !isDone && a.dueDate && a.dueDate < today;
+        let badgeStyle = 'background: var(--primary-soft); color: var(--primary);';
+        let badgeText = `Due ${formatDueDateDisplay(a.dueDate)}`;
+
+        if (isDone) {
+            badgeStyle = 'background: var(--success-soft); color: var(--success);';
+            badgeText = `✓ Done${a.completedBy ? ` (${a.completedBy})` : ''}`;
+        } else if (isOverdue) {
+            const late = daysBetweenYmd(a.dueDate, today);
+            badgeStyle = 'background: var(--danger-soft); color: var(--danger);';
+            badgeText = late === 1 ? '1 day overdue' : `${late} days overdue`;
+        } else if (a.dueDate > today) {
+            badgeStyle = 'background: var(--accent-soft); color: var(--warning);';
+        }
+
+        return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-tint border border-warm">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-sm text-main">${escapeHtml(a.title)}</span>
+                    <span class="text-xs font-medium text-muted">→ <strong class="text-main">${escapeHtml(getUserDisplayName(a.assigneeEmail))}</strong></span>
+                    ${a.ruleId ? `<span class="text-[10px] font-semibold text-muted">↻ Auto</span>` : ''}
+                </div>
+                ${a.notes ? `<div class="text-xs text-muted mt-0.5">${escapeHtml(a.notes)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="${badgeStyle}">${escapeHtml(badgeText)}</span>
+                <button type="button" class="btn-icon" style="min-width: 32px; min-height: 32px; color: var(--danger);"
+                        data-id="${escapeHtml(a.id)}" onclick="deleteAssignment(this.dataset.id)" title="Remove assignment">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function resolveAssignableItem(rawVal) {
+    const [itemType, refId] = String(rawVal || '').split('|');
+    if (itemType === 'inventory_audit') {
+        return { itemType: 'inventory_audit', refId: 'INVENTORY_AUDIT', title: 'Inventory Audit' };
+    }
+    const proc = state.procedures.find(p => String(p.id) === String(refId));
+    return {
+        itemType: 'tasklist',
+        refId: String(refId || ''),
+        title: proc ? proc.name : 'Tasklist'
+    };
+}
+
+function handleCreateOneTimeAssignment(e) {
+    e.preventDefault();
+    const assigneeEmail = document.getElementById('otAssignUser').value.trim().toLowerCase();
+    const itemVal = document.getElementById('otAssignItem').value;
+    const dueDate = document.getElementById('otAssignDueDate').value;
+    const notes = document.getElementById('otAssignNotes').value.trim();
+    if (!assigneeEmail || !itemVal || !dueDate) return;
+
+    const { itemType, refId, title } = resolveAssignableItem(itemVal);
+    const assignment = {
+        id: 'asgn_' + Date.now(),
+        ruleId: '',
+        assigneeEmail,
+        itemType,
+        refId,
+        title,
+        dueDate,
+        status: 'pending',
+        assignedBy: currentUser.initials,
+        notes,
+        createdAt: new Date().toISOString(),
+        completedAt: '',
+        completedBy: ''
+    };
+
+    state.assignments.unshift(assignment);
+    document.getElementById('otAssignNotes').value = '';
+    renderAll();
+    showToast(`Assigned "${title}" to ${getUserDisplayName(assigneeEmail)} (due ${formatDueDateDisplay(dueDate)})`);
+    apiPost('upsertAssignment', { assignment });
+}
+
+function handleCreateRecurringRule(e) {
+    e.preventDefault();
+    const assigneeEmail = document.getElementById('ruleAssignUser').value.trim().toLowerCase();
+    const itemVal = document.getElementById('ruleAssignItem').value;
+    const frequency = document.getElementById('ruleFrequency').value;
+    const notes = document.getElementById('ruleNotes').value.trim();
+    if (!assigneeEmail || !itemVal) return;
+
+    let scheduleConfig = '';
+    if (frequency === 'Daily') {
+        const picked = [...document.querySelectorAll('.rule-day-pill.active')].map(b => b.dataset.day);
+        if (picked.length === 0) {
+            showToast('Select at least one day of the week.');
+            return;
+        }
+        scheduleConfig = picked.join(',');
+    } else if (frequency === 'Weekly') {
+        scheduleConfig = document.getElementById('ruleWeeklyDay').value;
+    } else if (frequency === 'Monthly') {
+        scheduleConfig = document.getElementById('ruleDayOfMonth').value;
+    } else if (frequency === 'Quarterly') {
+        const qMonths = document.getElementById('ruleQuarterPattern').value;
+        const dom = document.getElementById('ruleDayOfMonth').value;
+        scheduleConfig = `${qMonths}|${dom}`;
+    }
+
+    const { itemType, refId, title } = resolveAssignableItem(itemVal);
+    const rule = {
+        id: 'rule_' + Date.now(),
+        assigneeEmail,
+        itemType,
+        refId,
+        title,
+        frequency,
+        scheduleConfig,
+        notes,
+        active: true,
+        lastGeneratedDate: '',
+        createdBy: currentUser.initials
+    };
+
+    state.assignmentRules.unshift(rule);
+    document.getElementById('ruleNotes').value = '';
+    renderAll();
+    showToast(`Saved ${frequency.toLowerCase()} rule for ${getUserDisplayName(assigneeEmail)}`);
+    apiPost('upsertAssignmentRule', { rule });
+}
+
+function toggleRuleActive(ruleId) {
+    const rule = state.assignmentRules.find(r => String(r.id) === String(ruleId));
+    if (!rule) return;
+    rule.active = !rule.active;
+    renderAdminRules();
+    showToast(rule.active ? `Activated recurring rule "${rule.title}"` : `Paused recurring rule "${rule.title}"`);
+    apiPost('upsertAssignmentRule', { rule });
+}
+
+async function deleteAssignmentRule(ruleId) {
+    const rule = state.assignmentRules.find(r => String(r.id) === String(ruleId));
+    if (!rule) return;
+    const ok = await showConfirm('Delete Auto-Assign Rule?', `Stop automatically assigning "${rule.title}" to ${getUserDisplayName(rule.assigneeEmail)}? Existing assignments stay intact.`, 'Delete Rule');
+    if (!ok) return;
+    state.assignmentRules = state.assignmentRules.filter(r => String(r.id) !== String(ruleId));
+    renderAdminRules();
+    showToast(`Deleted recurring rule "${rule.title}"`);
+    apiPost('deleteAssignmentRule', { id: ruleId });
+}
+
+async function deleteAssignment(id) {
+    const a = state.assignments.find(x => String(x.id) === String(id));
+    if (!a) return;
+    const ok = await showConfirm('Remove Assignment?', `Remove "${a.title}" assigned to ${getUserDisplayName(a.assigneeEmail)}?`, 'Remove');
+    if (!ok) return;
+    state.assignments = state.assignments.filter(x => String(x.id) !== String(id));
+    renderAll();
+    showToast(`Removed assignment "${a.title}"`);
+    apiPost('deleteAssignment', { id });
+}
+
+async function triggerGenerateNow() {
+    showToast('Checking recurring schedules...');
+    const res = await apiPost('runAssignmentRules');
+    if (res?.ok) {
+        const count = Number(res.generatedCount) || 0;
+        showToast(count > 0 ? `✓ Generated ${count} scheduled assignment${count === 1 ? '' : 's'}` : '✓ All recurring schedules are already up to date');
+    }
+}
+
+async function triggerTestEmail() {
+    showToast(`Sending test morning status email to ${currentUser.email}...`);
+    const res = await apiPost('sendTestMorningEmail', { appUrl: window.location.href.split('#')[0] });
+    if (res?.ok) {
+        showToast(`✓ Test morning email sent to ${currentUser.email}`);
+    }
 }
 
 function handleUpsertUser(e) {
@@ -2482,7 +3318,7 @@ function saveProcedureEdit(id) {
 async function deleteProcedure(id) {
     const proc = state.procedures.find(p => String(p.id) === String(id));
     if (!proc) return;
-    const ok = await showConfirm('Delete Procedure Card?', `Remove "${proc.name}" and all tasks inside it?`, 'Delete');
+    const ok = await showConfirm('Delete Tasklist?', `Remove "${proc.name}" and all tasks inside it?`, 'Delete');
     if (!ok) return;
     state.procedures = state.procedures.filter(p => String(p.id) !== String(id));
     state.tasks = state.tasks.filter(t => String(t.procedureId) !== String(id));
