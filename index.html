@@ -2018,7 +2018,13 @@ function renderDashboard() {
                     <div class="text-sm font-semibold text-main truncate">✓ ${escapeHtml(a.title)}</div>
                     <div class="text-xs text-muted mt-0.5">${when}${coveredNote}</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" style="background: var(--success-soft); color: var(--success);">Done</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--success-soft); color: var(--success);">Done</span>
+ <button type="button" class="btn btn-secondary" style="min-height: 28px; padding: 0.2rem 0.55rem; font-size: 0.72rem;"
+                            data-aid="${escapeHtml(a.id)}" onclick="undoCompletedAssignment(this.dataset.aid)" title="Move back to pending">
+                        Undo
+                    </button>
+                </div>
             </div>`;
         }).join('');
     }
@@ -2117,17 +2123,23 @@ function openAssignedTask(assignmentId) {
     }, 80);
 }
     
-function completeStandaloneAssignment(assignmentId) {
+async function completeStandaloneAssignment(assignmentId) {
     const a = state.assignments.find(x => String(x.id) === String(assignmentId));
     if (!a || a.status === 'completed') return;
 
     const myEmail = (currentUser.email || '').toLowerCase();
     const isCovering = a.assigneeEmail && a.assigneeEmail !== myEmail;
-    const now = new Date().toISOString();
 
+    const confirmMsg = isCovering
+        ? 'Mark "' + a.title + '" as complete (covering for ' + getUserDisplayName(a.assigneeEmail) + ')?'
+        : 'Mark "' + a.title + '" as complete?';
+    const ok = await showConfirm('Mark Task Complete?', confirmMsg, 'Mark Done');
+    if (!ok) return;
+
+    const now = new Date().toISOString();
     const detailParts = [];
     if (a.notes) detailParts.push(a.notes);
-    if (isCovering) detailParts.push(`Covered for ${getUserDisplayName(a.assigneeEmail)}`);
+    if (isCovering) detailParts.push('Covered for ' + getUserDisplayName(a.assigneeEmail));
     if (!detailParts.length) detailParts.push(a.itemType === 'single_task' ? 'Assigned individual task' : 'Assigned custom task');
 
     const logEntry = {
@@ -2145,10 +2157,50 @@ function completeStandaloneAssignment(assignmentId) {
     state.logs.unshift(logEntry);
 
     renderAll();
-    showToast(`✓ Completed "${a.title}" as ${currentUser.initials}${isCovering ? ' (covered)' : ''}`);
+    showToast(
+        '✓ Completed "' + a.title + '" as ' + currentUser.initials + (isCovering ? ' (covered)' : ''),
+        () => undoCompletedAssignment(a.id, logEntry.id, true),
+        'Undo'
+    );
     apiPost('completeAssignment', { assignmentId: a.id, logEntry });
 }
 
+async function undoCompletedAssignment(assignmentId, logId = '', skipConfirm = false) {
+    const a = state.assignments.find(x => String(x.id) === String(assignmentId));
+    if (!a || a.status !== 'completed') return;
+
+    if (!skipConfirm) {
+        const ok = await showConfirm(
+            'Undo Completed Task?',
+            'Move "' + a.title + '" back to pending tasks and remove its completion log?',
+            'Undo Completion'
+        );
+        if (!ok) return;
+    }
+
+    const prevCompletedAt = a.completedAt;
+    let targetLogId = logId;
+    if (!targetLogId && prevCompletedAt) {
+        const compMs = new Date(prevCompletedAt).getTime();
+        const match = state.logs.find(l =>
+            l.task === a.title &&
+            Math.abs(new Date(l.timestamp).getTime() - compMs) < 15000
+        );
+        if (match) targetLogId = match.id;
+    }
+
+    a.status = 'pending';
+    a.completedAt = '';
+    a.completedBy = '';
+    if (targetLogId) {
+        state.logs = state.logs.filter(l => String(l.id) !== String(targetLogId));
+    }
+
+    renderAll();
+    showToast('↩ Moved "' + a.title + '" back to pending');
+    apiPost('reopenAssignment', { assignmentId: a.id, logId: targetLogId || '' });
+}
+    
 function renderInventoryAuditBanner() {
     const banner = document.getElementById('invAssignedAuditBanner');
     if (!banner || !currentUser) return;
@@ -2203,13 +2255,20 @@ function renderInventoryAuditBanner() {
         </div>`;
 }
 
-function completeAssignedInventoryAudit(assignmentId) {
+async function completeAssignedInventoryAudit(assignmentId) {
     const a = state.assignments.find(x => String(x.id) === String(assignmentId));
-    const lowCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
     const myEmail = (currentUser.email || '').toLowerCase();
-    const coveredText = (a && a.assigneeEmail && a.assigneeEmail !== myEmail)
-        ? ` • Covered for ${getUserDisplayName(a.assigneeEmail)}`
-        : '';
+    const isCovering = Boolean(a && a.assigneeEmail && a.assigneeEmail !== myEmail);
+    const title = (a && a.title) || 'Inventory Audit';
+
+    const confirmMsg = isCovering
+        ? 'Sign off "' + title + '" as ' + currentUser.initials + ' (covering for ' + getUserDisplayName(a.assigneeEmail) + ')?'
+        : 'Sign off "' + title + '" as ' + currentUser.initials + '?';
+    const ok = await showConfirm('Complete Inventory Audit?', confirmMsg, 'Complete Audit');
+    if (!ok) return;
+
+    const lowCount = state.inventory.filter(i => i.qty <= i.alertLevel).length;
+    const coveredText = isCovering ? ' • Covered for ' + getUserDisplayName(a.assigneeEmail) : '';
 
     const now = new Date().toISOString();
     const logEntry = {
@@ -2217,8 +2276,8 @@ function completeAssignedInventoryAudit(assignmentId) {
         timestamp: now,
         initials: currentUser.initials,
         type: 'Audit',
-        task: (a && a.title) || 'Inventory Audit',
-        details: `${state.inventory.length} items verified (${lowCount} low/empty)${coveredText}`
+        task: title,
+        details: state.inventory.length + ' items verified (' + lowCount + ' low/empty)' + coveredText
     };
 
     if (a) {
@@ -2228,10 +2287,14 @@ function completeAssignedInventoryAudit(assignmentId) {
     }
     state.logs.unshift(logEntry);
     renderAll();
-    showToast(`✓ Inventory Audit completed as ${currentUser.initials}`);
+    showToast(
+        '✓ Inventory Audit completed as ' + currentUser.initials,
+        a ? () => undoCompletedAssignment(a.id, logEntry.id, true) : null,
+        a ? 'Undo' : ''
+    );
     apiPost('completeAssignment', { assignmentId: a ? a.id : '', logEntry });
 }
-
+    
 /* ============================================================================
    2. INVENTORY MANAGEMENT (OPTIMISTIC UI + 900MS DEBOUNCED BATCHING)
    ============================================================================ */
@@ -2705,15 +2768,22 @@ function toggleTask(id) {
     apiPost('toggleTask', { id: task.id, done: task.done });
 }
 
-function completeProcedure(procId) {
+
+async function completeProcedure(procId) {
     const proc = state.procedures.find(p => String(p.id) === String(procId));
     const pTasks = state.tasks.filter(t => String(t.procedureId) === String(procId));
     if (!proc || pTasks.length === 0 || !pTasks.every(t => t.done)) return;
 
     const { assignment, isCovering } = findTargetAssignmentForProcedure(procId);
+    const confirmMsg = isCovering && assignment
+        ? 'Sign off "' + proc.name + '" as ' + currentUser.initials + ' (covering for ' + getUserDisplayName(assignment.assigneeEmail) + ')?'
+        : 'Sign off "' + proc.name + '" as ' + currentUser.initials + '?';
+    const ok = await showConfirm('Sign Off Tasklist?', confirmMsg, 'Sign Off');
+    if (!ok) return;
+
     const now = new Date().toISOString();
     const coverDetail = isCovering && assignment
-        ? ` • Covered for ${getUserDisplayName(assignment.assigneeEmail)}`
+        ? ' • Covered for ' + getUserDisplayName(assignment.assigneeEmail)
         : '';
 
     const logEntry = {
@@ -2722,7 +2792,7 @@ function completeProcedure(procId) {
         initials: currentUser.initials,
         type: 'Procedure',
         task: proc.name,
-        details: `Completed all ${pTasks.length} tasks (${proc.frequency || 'Daily'})${coverDetail}`
+        details: 'Completed all ' + pTasks.length + ' tasks (' + (proc.frequency || 'Daily') + ')' + coverDetail
     };
 
     if (assignment) {
@@ -2735,12 +2805,16 @@ function completeProcedure(procId) {
     pTasks.forEach(t => t.done = false);
     renderAll();
 
-    const card = document.getElementById(`card_${procId}`);
+    const card = document.getElementById('card_' + procId);
     if (card) {
         card.classList.add('celebrate-shimmer');
         setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
     }
-    showToast(`✓ Signed off "${proc.name}" as ${currentUser.initials}${isCovering ? ' (covered)' : ''}`);
+    showToast(
+        '✓ Signed off "' + proc.name + '" as ' + currentUser.initials + (isCovering ? ' (covered)' : ''),
+        assignment ? () => undoCompletedAssignment(assignment.id, logEntry.id, true) : null,
+        assignment ? 'Undo' : ''
+    );
     apiPost('completeProcedure', {
         procedureId: proc.id,
         assignmentId: assignment ? assignment.id : '',
@@ -3203,6 +3277,11 @@ function renderAdminAssignments() {
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="${badgeStyle}">${escapeHtml(badgeText)}</span>
+                ${isDone ? `
+                <button type="button" class="btn btn-secondary" style="min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.75rem;"
+                        data-id="${escapeHtml(a.id)}" onclick="undoCompletedAssignment(this.dataset.id)" title="Reopen task">
+                    Reopen
+                </button>` : ''}
                 <button type="button" class="btn-icon" style="min-width: 32px; min-height: 32px; color: var(--danger);"
                         data-id="${escapeHtml(a.id)}" onclick="deleteAssignment(this.dataset.id)" title="Remove assignment">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
