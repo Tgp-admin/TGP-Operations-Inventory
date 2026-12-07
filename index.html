@@ -857,6 +857,7 @@
             <h1 class="text-2xl font-bold tracking-tight text-main">Tasklists</h1>
             <p class="text-sm text-muted">Complete your assigned tasklists or cover for a teammate — check off all steps to unlock sign-off.</p>
         </div>
+        <div id="teamStandaloneTasksWrap" class="hidden mb-5"></div>
         <div id="proceduresContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
 
@@ -883,6 +884,7 @@
                 <button class="pill active" data-logtype="all" onclick="setLogFilter('all')">All</button>
                 <button class="pill" data-logtype="Audit" onclick="setLogFilter('Audit')">Audit</button>
                 <button class="pill" data-logtype="Procedure" onclick="setLogFilter('Procedure')">Procedure</button>
+                <button class="pill" data-logtype="Task" onclick="setLogFilter('Task')">Task</button>
                 <button class="pill" data-logtype="Inventory" onclick="setLogFilter('Inventory')">Inventory</button>
             </div>
         </div>
@@ -964,9 +966,10 @@
                 <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Assign One-Time Task</div>
                 <form id="oneTimeAssignForm" onsubmit="handleCreateOneTimeAssignment(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                     <select id="otAssignUser" class="input-field" required></select>
-                    <select id="otAssignItem" class="input-field lg:col-span-2" required></select>
+                    <select id="otAssignItem" class="input-field lg:col-span-2" onchange="toggleCustomTaskInput('ot')" required></select>
                     <input type="date" id="otAssignDueDate" class="input-field" required>
                     <button type="submit" class="btn btn-primary">+ Assign Task</button>
+                    <input type="text" id="otCustomTitle" class="input-field hidden sm:col-span-2 lg:col-span-5" placeholder="Enter custom task title (e.g. Call plumber about Room 3 sink)">
                     <input type="text" id="otAssignNotes" class="input-field sm:col-span-2 lg:col-span-5" placeholder="Optional note for staff member (e.g. Focus on Exam Room 2 supplies)">
                 </form>
             </div>
@@ -977,7 +980,7 @@
                 <form id="recurringRuleForm" onsubmit="handleCreateRecurringRule(event)" class="flex flex-col gap-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                         <select id="ruleAssignUser" class="input-field" required></select>
-                        <select id="ruleAssignItem" class="input-field lg:col-span-2" required></select>
+                        <select id="ruleAssignItem" class="input-field lg:col-span-2" onchange="toggleCustomTaskInput('rule')" required></select>
                         <select id="ruleFrequency" class="input-field" onchange="updateRuleScheduleUI()">
                             <option value="Daily">Daily (Pick Days)</option>
                             <option value="Weekly">Weekly</option>
@@ -985,6 +988,7 @@
                             <option value="Quarterly">Quarterly</option>
                         </select>
                     </div>
+                    <input type="text" id="ruleCustomTitle" class="input-field hidden" placeholder="Enter custom recurring task title (e.g. Check AED battery status)">
 
                     <!-- Dynamic Schedule Controls -->
                     <div class="flex flex-wrap items-center gap-3">
@@ -2026,9 +2030,11 @@ function renderDashboard() {
 function renderAssignmentCard(a, bucket) {
     const today = getTodayStr();
     const isAudit = a.itemType === 'inventory_audit';
+    const isTasklist = a.itemType === 'tasklist';
+    const isStandalone = a.itemType === 'custom' || a.itemType === 'single_task';
     let progressHtml = '';
 
-    if (!isAudit && a.refId) {
+    if (isTasklist && a.refId) {
         const pTasks = state.tasks.filter(t => String(t.procedureId) === String(a.refId));
         const doneCount = pTasks.filter(t => t.done).length;
         const pct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
@@ -2054,9 +2060,20 @@ function renderAssignmentCard(a, bucket) {
         dueLabel = 'Due Today';
     }
 
-    const typeTag = isAudit ? 'Inventory Audit' : 'Tasklist';
-    const actionLabel = isAudit ? 'Review & Sign Off →' : 'Open Tasklist →';
+    const typeTag = isAudit
+        ? 'Inventory Audit'
+        : (isTasklist ? 'Tasklist' : (a.itemType === 'single_task' ? 'Individual Task' : 'Custom Task'));
+
     const btnClass = bucket === 'overdue' ? 'btn-danger' : (bucket === 'today' ? 'btn-primary' : 'btn-secondary');
+    const actionBtnHtml = isStandalone
+        ? `<button type="button" class="btn ${btnClass}" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;"
+                   data-aid="${escapeHtml(a.id)}" onclick="completeStandaloneAssignment(this.dataset.aid)">
+               ✓ Mark Done (${escapeHtml(currentUser.initials)})
+           </button>`
+        : `<button type="button" class="btn ${btnClass}" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;"
+                   data-aid="${escapeHtml(a.id)}" onclick="openAssignedTask(this.dataset.aid)">
+               ${isAudit ? 'Review & Sign Off →' : 'Open Tasklist →'}
+           </button>`;
 
     return `
     <div class="p-3.5 rounded-xl border border-warm bg-tint flex flex-col gap-2">
@@ -2074,10 +2091,7 @@ function renderAssignmentCard(a, bucket) {
         ${progressHtml}
         <div class="flex items-center justify-between gap-2 pt-1">
             <span class="text-[11px] text-muted">${a.assignedBy ? `Assigned by ${escapeHtml(a.assignedBy)}` : ''}</span>
-            <button type="button" class="btn ${btnClass}" style="min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.78rem;"
-                    data-aid="${escapeHtml(a.id)}" onclick="openAssignedTask(this.dataset.aid)">
-                ${actionLabel}
-            </button>
+            ${actionBtnHtml}
         </div>
     </div>`;
 }
@@ -2101,6 +2115,38 @@ function openAssignedTask(assignmentId) {
             setTimeout(() => card.classList.remove('celebrate-shimmer'), 1200);
         }
     }, 80);
+}
+    
+function completeStandaloneAssignment(assignmentId) {
+    const a = state.assignments.find(x => String(x.id) === String(assignmentId));
+    if (!a || a.status === 'completed') return;
+
+    const myEmail = (currentUser.email || '').toLowerCase();
+    const isCovering = a.assigneeEmail && a.assigneeEmail !== myEmail;
+    const now = new Date().toISOString();
+
+    const detailParts = [];
+    if (a.notes) detailParts.push(a.notes);
+    if (isCovering) detailParts.push(`Covered for ${getUserDisplayName(a.assigneeEmail)}`);
+    if (!detailParts.length) detailParts.push(a.itemType === 'single_task' ? 'Assigned individual task' : 'Assigned custom task');
+
+    const logEntry = {
+        id: String(Date.now()),
+        timestamp: now,
+        initials: currentUser.initials,
+        type: 'Task',
+        task: a.title,
+        details: detailParts.join(' • ')
+    };
+
+    a.status = 'completed';
+    a.completedAt = now;
+    a.completedBy = currentUser.initials;
+    state.logs.unshift(logEntry);
+
+    renderAll();
+    showToast(`✓ Completed "${a.title}" as ${currentUser.initials}${isCovering ? ' (covered)' : ''}`);
+    apiPost('completeAssignment', { assignmentId: a.id, logEntry });
 }
 
 function renderInventoryAuditBanner() {
@@ -2501,7 +2547,60 @@ function findTargetAssignmentForProcedure(procId) {
     return { assignment: null, isMine: false, isCovering: false };
 }
 
+    function renderTeamStandaloneTasks() {
+    const wrap = document.getElementById('teamStandaloneTasksWrap');
+    if (!wrap || !currentUser) return;
+
+    const today = getTodayStr();
+    const myEmail = (currentUser.email || '').toLowerCase();
+    const teamTasks = state.assignments
+        .filter(a =>
+            a.status === 'pending' &&
+            (a.itemType === 'custom' || a.itemType === 'single_task') &&
+            a.assigneeEmail !== myEmail &&
+            (!a.dueDate || a.dueDate <= today)
+        )
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+    if (teamTasks.length === 0) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+    }
+
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = `
+        <div class="bg-card border border-warm rounded-2xl p-4 sm:p-5 shadow-card" style="border-left: 4px solid var(--primary);">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-main">Teammate Individual Tasks Due (Cover if Needed)</h2>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);">${teamTasks.length}</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                ${teamTasks.map(a => {
+                    const isOverdue = a.dueDate && a.dueDate < today;
+                    return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-tint border border-warm">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-sm text-main">${escapeHtml(a.title)}</div>
+                            <div class="text-xs text-muted mt-0.5">
+                                Assigned to <strong class="text-main">${escapeHtml(getUserDisplayName(a.assigneeEmail))}</strong> •
+                                <span style="color: ${isOverdue ? 'var(--danger)' : 'var(--warning)'}; font-weight: 600;">${isOverdue ? 'Overdue' : 'Due Today'}</span>
+                                ${a.notes ? ` • ${escapeHtml(a.notes)}` : ''}
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary shrink-0" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;"
+                                data-aid="${escapeHtml(a.id)}" onclick="completeStandaloneAssignment(this.dataset.aid)">
+                            Cover &amp; Mark Done (${escapeHtml(currentUser.initials)})
+                        </button>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>`;
+}
+
 function renderChecklists() {
+    renderTeamStandaloneTasks();
+
     const container = document.getElementById('proceduresContainer');
     if (state.procedures.length === 0) {
         container.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-8 text-center text-muted lg:col-span-2">No tasklists configured yet.</div>`;
@@ -2673,6 +2772,7 @@ function renderLogs() {
 
     const typeStyle = {
         Procedure: { bg: 'var(--success-soft)', color: 'var(--success)' },
+        Task: { bg: 'var(--primary-soft)', color: 'var(--primary)' },
         Audit: { bg: 'var(--accent-soft)', color: 'var(--warning)' },
         Inventory: { bg: 'var(--primary-soft)', color: 'var(--primary)' },
         General: { bg: 'var(--surface-tint)', color: 'var(--text-muted)' }
@@ -2904,10 +3004,24 @@ function populateAdminAssignmentControls() {
         `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.initials)})</option>`
     ).join('') || `<option value="" disabled selected>No active users</option>`;
 
-    const itemOpts = `<option value="inventory_audit|INVENTORY_AUDIT">📋 Inventory Audit (Full Clinic Stock)</option>` +
-        state.procedures.map(p =>
-            `<option value="tasklist|${escapeHtml(p.id)}">✓ ${escapeHtml(p.name)}</option>`
-        ).join('');
+    const procOptions = state.procedures.map(p =>
+        `<option value="tasklist|${escapeHtml(p.id)}">✓ ${escapeHtml(p.name)}</option>`
+    ).join('');
+
+    const singleTaskOptions = state.tasks.map(t => {
+        const proc = state.procedures.find(p => String(p.id) === String(t.procedureId));
+        const suffix = proc ? ` (${proc.name})` : '';
+        return `<option value="single_task|${escapeHtml(t.id)}">• ${escapeHtml(t.text)}${escapeHtml(suffix)}</option>`;
+    }).join('');
+
+    const itemOpts = `
+        <optgroup label="Custom &amp; Audits">
+            <option value="custom|CUSTOM">✏️ Custom Task / Odd Job (Type below...)</option>
+            <option value="inventory_audit|INVENTORY_AUDIT">📋 Inventory Audit (Full Clinic Stock)</option>
+        </optgroup>
+        ${procOptions ? `<optgroup label="Full Tasklists">${procOptions}</optgroup>` : ''}
+        ${singleTaskOptions ? `<optgroup label="Individual Tasks (from Tasklists)">${singleTaskOptions}</optgroup>` : ''}
+    `;
 
     ['otAssignUser', 'ruleAssignUser'].forEach(selId => {
         const sel = document.getElementById(selId);
@@ -2922,7 +3036,11 @@ function populateAdminAssignmentControls() {
         if (!sel) return;
         const prev = sel.value;
         sel.innerHTML = itemOpts;
-        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+        if (prev && [...sel.options].some(o => o.value === prev)) {
+            sel.value = prev;
+        } else if (selId === 'ruleAssignItem' && state.procedures.length > 0) {
+            sel.value = `tasklist|${state.procedures[0].id}`;
+        }
     });
 
     const dueInput = document.getElementById('otAssignDueDate');
@@ -2948,7 +3066,18 @@ function populateAdminAssignmentControls() {
         filterUserSel.value = (prev === 'all' || state.users.some(u => u.email === prev)) ? prev : 'all';
     }
 
+    toggleCustomTaskInput('ot');
+    toggleCustomTaskInput('rule');
     updateRuleScheduleUI();
+}
+
+function toggleCustomTaskInput(prefix) {
+    const sel = document.getElementById(`${prefix}AssignItem`);
+    const input = document.getElementById(`${prefix}CustomTitle`);
+    if (!sel || !input) return;
+    const isCustom = sel.value === 'custom|CUSTOM';
+    input.classList.toggle('hidden', !isCustom);
+    input.required = isCustom;
 }
 
 function toggleRuleDayPill(btn) {
@@ -3083,10 +3212,17 @@ function renderAdminAssignments() {
     }).join('');
 }
 
-function resolveAssignableItem(rawVal) {
+function resolveAssignableItem(rawVal, customTitle = '') {
     const [itemType, refId] = String(rawVal || '').split('|');
+    if (itemType === 'custom') {
+        return { itemType: 'custom', refId: '', title: String(customTitle || '').trim() };
+    }
     if (itemType === 'inventory_audit') {
         return { itemType: 'inventory_audit', refId: 'INVENTORY_AUDIT', title: 'Inventory Audit' };
+    }
+    if (itemType === 'single_task') {
+        const task = state.tasks.find(t => String(t.id) === String(refId));
+        return { itemType: 'single_task', refId: String(refId || ''), title: task ? task.text : 'Individual Task' };
     }
     const proc = state.procedures.find(p => String(p.id) === String(refId));
     return {
@@ -3101,10 +3237,16 @@ function handleCreateOneTimeAssignment(e) {
     const assigneeEmail = document.getElementById('otAssignUser').value.trim().toLowerCase();
     const itemVal = document.getElementById('otAssignItem').value;
     const dueDate = document.getElementById('otAssignDueDate').value;
+    const customTitle = document.getElementById('otCustomTitle').value.trim();
     const notes = document.getElementById('otAssignNotes').value.trim();
     if (!assigneeEmail || !itemVal || !dueDate) return;
 
-    const { itemType, refId, title } = resolveAssignableItem(itemVal);
+    const { itemType, refId, title } = resolveAssignableItem(itemVal, customTitle);
+    if (!title) {
+        showToast('Please enter a title for the custom task.');
+        return;
+    }
+
     const assignment = {
         id: 'asgn_' + Date.now(),
         ruleId: '',
@@ -3122,6 +3264,7 @@ function handleCreateOneTimeAssignment(e) {
     };
 
     state.assignments.unshift(assignment);
+    document.getElementById('otCustomTitle').value = '';
     document.getElementById('otAssignNotes').value = '';
     renderAll();
     showToast(`Assigned "${title}" to ${getUserDisplayName(assigneeEmail)} (due ${formatDueDateDisplay(dueDate)})`);
@@ -3133,8 +3276,15 @@ function handleCreateRecurringRule(e) {
     const assigneeEmail = document.getElementById('ruleAssignUser').value.trim().toLowerCase();
     const itemVal = document.getElementById('ruleAssignItem').value;
     const frequency = document.getElementById('ruleFrequency').value;
+    const customTitle = document.getElementById('ruleCustomTitle').value.trim();
     const notes = document.getElementById('ruleNotes').value.trim();
     if (!assigneeEmail || !itemVal) return;
+
+    const { itemType, refId, title } = resolveAssignableItem(itemVal, customTitle);
+    if (!title) {
+        showToast('Please enter a title for the custom recurring task.');
+        return;
+    }
 
     let scheduleConfig = '';
     if (frequency === 'Daily') {
@@ -3154,7 +3304,6 @@ function handleCreateRecurringRule(e) {
         scheduleConfig = `${qMonths}|${dom}`;
     }
 
-    const { itemType, refId, title } = resolveAssignableItem(itemVal);
     const rule = {
         id: 'rule_' + Date.now(),
         assigneeEmail,
@@ -3170,12 +3319,13 @@ function handleCreateRecurringRule(e) {
     };
 
     state.assignmentRules.unshift(rule);
+    document.getElementById('ruleCustomTitle').value = '';
     document.getElementById('ruleNotes').value = '';
     renderAll();
     showToast(`Saved ${frequency.toLowerCase()} rule for ${getUserDisplayName(assigneeEmail)}`);
     apiPost('upsertAssignmentRule', { rule });
 }
-
+    
 function toggleRuleActive(ruleId) {
     const rule = state.assignmentRules.find(r => String(r.id) === String(ruleId));
     if (!rule) return;
