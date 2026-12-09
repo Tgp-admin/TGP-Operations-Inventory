@@ -901,7 +901,11 @@
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="invSearch" class="input-field" style="padding-left: 2.4rem;" placeholder="Search supplies by name, tag, or unit..." oninput="renderInventory()">
             </div>
-            <div id="invFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+<div class="flex flex-wrap items-center gap-2">
+                <div id="invLocationPills" class="flex items-center gap-1.5"></div>
+                <span class="hidden sm:inline text-muted opacity-40">|</span>
+                <div id="invFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
+            </div>
         </div>
 
         <!-- Desktop Sortable Table -->
@@ -910,6 +914,7 @@
                 <thead>
                     <tr>
                         <th class="cursor-pointer" onclick="sortTable('name')">Item Name <span id="sort-name"></span></th>
+                        <th class="cursor-pointer" onclick="sortTable('location')">Location <span id="sort-location"></span></th>
                         <th class="cursor-pointer" onclick="sortTable('unit')">Unit <span id="sort-unit"></span></th>
                         <th class="cursor-pointer" onclick="sortTable('tag')">Tag <span id="sort-tag"></span></th>
                         <th class="cursor-pointer" onclick="sortTable('qty')">Current Stock <span id="sort-qty"></span></th>
@@ -1048,12 +1053,12 @@
 
         <div id="admin-tab-assignments" class="admin-subpanel">
             
-        <!-- Section 1: Task Assignments & Auto-Assign Rules -->
-        <div class="bg-card border border-warm rounded-2xl p-5 mb-6 shadow-card" style="border-top: 4px solid var(--accent);">
+<!-- Section 1: Unified Task Assignments & Auto-Assign Schedules -->
+        <div class="bg-card border border-warm rounded-2xl p-5 mb-5 shadow-card" style="border-top: 4px solid var(--accent);">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-main">1. Task Assignments &amp; Auto-Assign Schedules</h2>
-                    <p class="text-xs text-muted mt-0.5">Assign one-time tasks with a due date or set up recurring rules (Daily, Weekly, Monthly, Quarterly).</p>
+                    <h2 class="text-base font-bold text-main">Assign Tasks &amp; Auto-Assign Schedules</h2>
+                    <p class="text-xs text-muted mt-0.5">Select one or more staff members (each gets their own copy to complete) and choose a one-time due date or recurring schedule.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" class="btn btn-secondary" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="triggerGenerateNow()">Run Rules Now</button>
@@ -1061,108 +1066,135 @@
                 </div>
             </div>
 
-            <!-- 1A. Assign One-Time Task -->
-            <div class="p-4 rounded-xl bg-tint border border-warm mb-4">
-                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Assign One-Time Task</div>
-                <form id="oneTimeAssignForm" onsubmit="handleCreateOneTimeAssignment(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                    <select id="otAssignUser" class="input-field" required></select>
-                    <select id="otAssignItem" class="input-field lg:col-span-2" onchange="toggleCustomTaskInput('ot')" required></select>
-                    <input type="date" id="otAssignDueDate" class="input-field" required>
-                    <button type="submit" class="btn btn-primary">+ Assign Task</button>
-                    <input type="text" id="otCustomTitle" class="input-field hidden sm:col-span-2 lg:col-span-5" placeholder="Enter custom task title (e.g. Call plumber about Room 3 sink)">
-                    <input type="text" id="otAssignNotes" class="input-field sm:col-span-2 lg:col-span-5" placeholder="Optional note for staff member (e.g. Focus on Exam Room 2 supplies)">
-                </form>
-            </div>
+            <!-- Unified Creation Form -->
+            <form id="unifiedAssignForm" onsubmit="handleCreateAssignmentOrRule(event)" class="p-4 rounded-xl bg-tint border border-warm flex flex-col gap-3.5">
+                <!-- Row 1: Schedule Mode Toggle -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="assignModeBtnOnetime" class="pill active" onclick="setAssignMode('onetime')">One-Time Task</button>
+                        <button type="button" id="assignModeBtnRecurring" class="pill" onclick="setAssignMode('recurring')">↻ Recurring Auto-Assign</button>
+                    </div>
+                    <span class="text-[11px] text-muted">Each selected person receives an independent task</span>
+                </div>
 
-            <!-- 1B. Create Recurring Auto-Assign Rule -->
-            <div class="p-4 rounded-xl bg-tint border border-warm mb-5">
-                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Create Recurring Auto-Assign Rule (7-Day Clinic Support)</div>
-                <form id="recurringRuleForm" onsubmit="handleCreateRecurringRule(event)" class="flex flex-col gap-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                        <select id="ruleAssignUser" class="input-field" required></select>
-                        <select id="ruleAssignItem" class="input-field lg:col-span-2" onchange="toggleCustomTaskInput('rule')" required></select>
-                        <select id="ruleFrequency" class="input-field" onchange="updateRuleScheduleUI()">
+                <!-- Row 2: Multi-Select Staff Chips -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-muted">
+                            Assign To <span id="assignSelectedCount" class="font-semibold" style="color: var(--primary);">(0 selected)</span>
+                        </label>
+                        <button type="button" id="assignSelectAllBtn" class="text-xs font-semibold hover:underline cursor-pointer bg-transparent border-0" style="color: var(--primary);" onclick="toggleAllAssignUsers()">Select All</button>
+                    </div>
+                    <div id="assignUserPills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Row 3: Task Picker + Schedule Anchor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <select id="assignItem" class="input-field sm:col-span-2 lg:col-span-3" onchange="toggleUnifiedCustomInput()" required></select>
+                    <div id="assignDueDateWrap">
+                        <input type="date" id="assignDueDate" class="input-field" required>
+                    </div>
+                    <div id="assignFrequencyWrap" class="hidden">
+                        <select id="assignFrequency" class="input-field" onchange="updateRuleScheduleUI()">
                             <option value="Daily">Daily (Pick Days)</option>
                             <option value="Weekly">Weekly</option>
                             <option value="Monthly">Monthly</option>
                             <option value="Quarterly">Quarterly</option>
                         </select>
                     </div>
-                    <input type="text" id="ruleCustomTitle" class="input-field hidden" placeholder="Enter custom recurring task title (e.g. Check AED battery status)">
+                </div>
 
-                    <!-- Dynamic Schedule Controls -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <!-- Daily: Multi-day selector (All 7 days) -->
-                        <div id="ruleDaysOfWeekWrap" class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-xs font-semibold text-muted mr-1">Days:</span>
-                            <button type="button" class="pill rule-day-pill active" data-day="0" onclick="toggleRuleDayPill(this)">Sun</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="1" onclick="toggleRuleDayPill(this)">Mon</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="2" onclick="toggleRuleDayPill(this)">Tue</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="3" onclick="toggleRuleDayPill(this)">Wed</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="4" onclick="toggleRuleDayPill(this)">Thu</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="5" onclick="toggleRuleDayPill(this)">Fri</button>
-                            <button type="button" class="pill rule-day-pill active" data-day="6" onclick="toggleRuleDayPill(this)">Sat</button>
-                        </div>
+                <!-- Custom Title Input (only shown for Custom Task / Odd Job) -->
+                <input type="text" id="assignCustomTitle" class="input-field hidden" placeholder="Enter custom task title (e.g. Complete HIPAA refresher or Call plumber about Room 3)">
 
-                        <!-- Weekly: Single day of week -->
-                        <div id="ruleSingleDayWrap" class="hidden flex items-center gap-2">
-                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Due Every:</label>
-                            <select id="ruleWeeklyDay" class="input-field" style="width: 150px;">
-                                <option value="0">Sunday</option>
-                                <option value="1" selected>Monday</option>
-                                <option value="2">Tuesday</option>
-                                <option value="3">Wednesday</option>
-                                <option value="4">Thursday</option>
-                                <option value="5">Friday</option>
-                                <option value="6">Saturday</option>
-                            </select>
-                        </div>
-
-                        <!-- Quarterly: Month Pattern -->
-                        <div id="ruleQuarterPatternWrap" class="hidden flex items-center gap-2">
-                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Quarter Months:</label>
-                            <select id="ruleQuarterPattern" class="input-field" style="width: 195px;">
-                                <option value="1,4,7,10">Jan / Apr / Jul / Oct</option>
-                                <option value="2,5,8,11">Feb / May / Aug / Nov</option>
-                                <option value="3,6,9,12">Mar / Jun / Sep / Dec</option>
-                            </select>
-                        </div>
-
-                        <!-- Monthly & Quarterly: Day of month -->
-                        <div id="ruleDayOfMonthWrap" class="hidden flex items-center gap-2">
-                            <label class="text-xs font-semibold text-muted whitespace-nowrap">Day of Month:</label>
-                            <select id="ruleDayOfMonth" class="input-field" style="width: 135px;"></select>
-                        </div>
+                <!-- Dynamic Recurring Schedule Options (only shown in Recurring mode) -->
+                <div id="assignRecurringOptions" class="hidden flex flex-wrap items-center gap-3 pt-0.5">
+                    <div id="ruleDaysOfWeekWrap" class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-semibold text-muted mr-1">Days:</span>
+                        <button type="button" class="pill rule-day-pill active" data-day="0" onclick="toggleRuleDayPill(this)">Sun</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="1" onclick="toggleRuleDayPill(this)">Mon</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="2" onclick="toggleRuleDayPill(this)">Tue</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="3" onclick="toggleRuleDayPill(this)">Wed</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="4" onclick="toggleRuleDayPill(this)">Thu</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="5" onclick="toggleRuleDayPill(this)">Fri</button>
+                        <button type="button" class="pill rule-day-pill active" data-day="6" onclick="toggleRuleDayPill(this)">Sat</button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                        <input type="text" id="ruleNotes" class="input-field sm:col-span-3" placeholder="Optional recurring note (e.g. Check expiry dates on refrigerated stock)">
-                        <button type="submit" class="btn btn-primary">+ Save Auto-Assign Rule</button>
+                    <div id="ruleSingleDayWrap" class="hidden flex items-center gap-2">
+                        <label class="text-xs font-semibold text-muted whitespace-nowrap">Due Every:</label>
+                        <select id="ruleWeeklyDay" class="input-field" style="width: 150px;">
+                            <option value="0">Sunday</option>
+                            <option value="1" selected>Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                            <option value="6">Saturday</option>
+                        </select>
                     </div>
-                </form>
-            </div>
 
-            <!-- 1C. Active Auto-Assign Rules List -->
-            <div class="mb-5">
-                <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Active Auto-Assign Rules</div>
-                <div id="adminRulesList" class="flex flex-col gap-2"></div>
-            </div>
+                    <div id="ruleQuarterPatternWrap" class="hidden flex items-center gap-2">
+                        <label class="text-xs font-semibold text-muted whitespace-nowrap">Quarter Months:</label>
+                        <select id="ruleQuarterPattern" class="input-field" style="width: 195px;">
+                            <option value="1,4,7,10">Jan / Apr / Jul / Oct</option>
+                            <option value="2,5,8,11">Feb / May / Aug / Nov</option>
+                            <option value="3,6,9,12">Mar / Jun / Sep / Dec</option>
+                        </select>
+                    </div>
 
-            <!-- 1D. All Staff Assignments Tracker -->
-            <div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
-                    <div class="text-xs font-bold uppercase tracking-wider text-muted">Staff Task Assignments</div>
-                    <div class="flex flex-wrap gap-2">
-                        <select id="adminAssignFilterUser" class="input-field" style="min-height: 34px; width: 165px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()"></select>
-                        <select id="adminAssignFilterStatus" class="input-field" style="min-height: 34px; width: 145px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()">
+                    <div id="ruleDayOfMonthWrap" class="hidden flex items-center gap-2">
+                        <label class="text-xs font-semibold text-muted whitespace-nowrap">Day of Month:</label>
+                        <select id="ruleDayOfMonth" class="input-field" style="width: 145px;"></select>
+                    </div>
+                </div>
+
+                <!-- Row 4: Notes + Dynamic Submit Button -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <input type="text" id="assignNotes" class="input-field sm:col-span-3" placeholder="Optional note for staff (e.g. Focus on Exam Room 2 supplies)">
+                    <button type="submit" id="assignSubmitBtn" class="btn btn-primary">+ Assign Task</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Side-by-Side Collapsible Trackers (50/50 on Desktop, Collapsed by Default) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <!-- Left Half: Current Staff Assignments -->
+            <div class="bg-card border border-warm rounded-2xl shadow-card overflow-hidden">
+                <button type="button" onclick="toggleAdminCollapsible('assignments')"
+                        class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left bg-transparent border-0 cursor-pointer hover:bg-[var(--surface-tint)] transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-sm font-bold text-main truncate">Staff Task Assignments</span>
+                        <span id="adminAssignCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-soft); color: var(--primary);">0</span>
+                    </div>
+                    <svg id="chevron-assignments" class="text-muted transition-transform duration-200 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="collapsible-assignments" class="hidden px-5 pb-5 pt-2 border-t border-warm">
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <select id="adminAssignFilterUser" class="input-field flex-1" style="min-height: 34px; min-width: 130px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()"></select>
+                        <select id="adminAssignFilterStatus" class="input-field flex-1" style="min-height: 34px; min-width: 130px; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="renderAdminAssignments()">
                             <option value="open">Pending &amp; Overdue</option>
                             <option value="overdue">Overdue Only</option>
                             <option value="completed">Completed</option>
                             <option value="all">All</option>
                         </select>
                     </div>
+                    <div id="adminAssignmentsList" class="flex flex-col gap-2 max-h-[460px] overflow-y-auto pr-0.5"></div>
                 </div>
-                <div id="adminAssignmentsList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- Right Half: Active Auto-Assign Rules -->
+            <div class="bg-card border border-warm rounded-2xl shadow-card overflow-hidden">
+                <button type="button" onclick="toggleAdminCollapsible('rules')"
+                        class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left bg-transparent border-0 cursor-pointer hover:bg-[var(--surface-tint)] transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-sm font-bold text-main truncate">Active Auto-Assign Rules</span>
+                        <span id="adminRulesCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--warning);">0</span>
+                    </div>
+                    <svg id="chevron-rules" class="text-muted transition-transform duration-200 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="collapsible-rules" class="hidden px-5 pb-5 pt-2 border-t border-warm">
+                    <div id="adminRulesList" class="flex flex-col gap-2 max-h-[460px] overflow-y-auto pr-0.5"></div>
+                </div>
             </div>
         </div>
 
@@ -1296,7 +1328,7 @@
         <h2 id="drawerTitle" class="text-lg font-bold text-main">Add Supply Item</h2>
         <button class="btn-icon" onclick="closeItemDrawer()" aria-label="Close">✕</button>
     </div>
-    <form id="itemDrawerForm" onsubmit="saveDrawerItem(event)" class="p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+<form id="itemDrawerForm" onsubmit="saveDrawerItem(event)" class="p-5 flex-1 overflow-y-auto flex flex-col gap-4">
         <input type="hidden" id="drawerItemId">
         <div>
             <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Item Name</label>
@@ -1319,6 +1351,13 @@
                     <option value="Cleaning"><option value="Exam Room">
                 </datalist>
             </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Location</label>
+            <select id="drawerLocation" class="input-field" required>
+                <option value="Burke" selected>Burke</option>
+                <option value="Vienna">Vienna</option>
+            </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
             <div>
@@ -1424,6 +1463,7 @@ let syncStatus = {
 
 let currentView = 'dashboard';
 let invFilter = 'all';
+let invLocationFilter = 'all';
 let logFilter = 'all';
 let sortCol = 'name';
 let sortAsc = true;
@@ -1458,14 +1498,15 @@ function escapeHtml(str) {
 }
 
 function normalizeData(raw) {
-    const inventory = Array.isArray(raw?.inventory) ? raw.inventory.map(i => ({
+const inventory = Array.isArray(raw?.inventory) ? raw.inventory.map(i => ({
         id: String(i.id),
         name: String(i.name || ''),
         unit: String(i.unit || ''),
         tag: String(i.tag || ''),
         qty: Math.max(0, Number(i.qty) || 0),
         alertLevel: Math.max(1, Number(i.alertLevel) || 1),
-        updatedAt: i.updatedAt ? String(i.updatedAt) : ''
+        updatedAt: i.updatedAt ? String(i.updatedAt) : '',
+        location: String(i.location || '').trim() || 'Burke'
     })) : [];
 
     // Preserve uncommitted debounced taps
@@ -1591,7 +1632,27 @@ function inferLogType(log) {
 /* ============================================================================
    GOOGLE APPS SCRIPT API CLIENT (CORS-SAFE POST)
    ============================================================================ */
-async function apiPost(action, params = {}, { skipAuth = false } = {}) {
+let apiQueue = Promise.resolve();
+const LIGHTWEIGHT_ACTIONS = new Set([
+    'batchToggleTasks',
+    'toggleTask',
+    'adjustQty',
+    'upsertInventoryItem',
+    'deleteInventoryItem',
+    'completeProcedure',
+    'completeAssignment',
+    'reopenAssignment',
+    'upsertAssignment',
+    'batchUpsertAssignments',
+    'deleteAssignment',
+    'deleteAssignmentRule',
+    'upsertProcedure',
+    'deleteProcedure',
+    'upsertTask',
+    'deleteTask'
+]);
+
+async function executeApiPost(action, params = {}, { skipAuth = false, lightweight = false } = {}) {
     const url = getScriptUrl();
     if (!url) throw new Error('Apps Script Web App URL is not configured.');
 
@@ -1599,8 +1660,9 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
     if (!skipAuth && sessionToken) {
         payload.sessionToken = sessionToken;
     }
-
-    if (!skipAuth) setSyncInFlight(+1);
+    if (lightweight) {
+        payload.lightweight = true;
+    }
 
     try {
         const res = await fetch(url, {
@@ -1638,7 +1700,9 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
             syncStatus.lastSyncedAt = new Date();
             syncStatus.lastError = '';
             setSyncInFlight(-1, true);
-            renderAll();
+            if (!json.lightweight) {
+                renderAll();
+            }
         }
         return json;
     } catch (err) {
@@ -1651,6 +1715,22 @@ async function apiPost(action, params = {}, { skipAuth = false } = {}) {
         }
         return null;
     }
+}
+
+function apiPost(action, params = {}, options = {}) {
+    if (options.skipAuth) {
+        return executeApiPost(action, params, { skipAuth: true, lightweight: false });
+    }
+    const useLightweight = options.lightweight !== undefined
+        ? Boolean(options.lightweight)
+        : LIGHTWEIGHT_ACTIONS.has(action);
+
+    setSyncInFlight(+1);
+    const run = apiQueue.then(() =>
+        executeApiPost(action, params, { skipAuth: false, lightweight: useLightweight })
+    );
+    apiQueue = run.catch(() => {});
+    return run;
 }
 
 function setSyncInFlight(delta, success = true) {
@@ -1695,6 +1775,7 @@ function startPolling() {
         if (document.visibilityState !== 'visible') return;
         if (syncStatus.inFlight > 0) return;
         if (Object.keys(qtyDebounceTimers).length > 0) return;
+        if (typeof pendingTaskToggles !== 'undefined' && Object.keys(pendingTaskToggles).length > 0) return;
         if (isUserTypingOrModalOpen()) return;
         apiPost('loadAll');
     }, 45000);
@@ -2411,6 +2492,11 @@ async function completeAssignedInventoryAudit(assignmentId) {
 /* ============================================================================
    2. INVENTORY MANAGEMENT (OPTIMISTIC UI + 900MS DEBOUNCED BATCHING)
    ============================================================================ */
+function setInvLocationFilter(loc) {
+    invLocationFilter = loc;
+    renderInventory();
+}
+
 function setInvFilter(filter) {
     invFilter = filter;
     renderInventory();
@@ -2422,7 +2508,29 @@ function sortTable(col) {
     renderInventory();
 }
 
+function locationBadgeHtml(location) {
+    const loc = String(location || 'Burke');
+    const isVienna = loc.toLowerCase() === 'vienna';
+    const bg = isVienna ? 'var(--accent-soft)' : 'var(--surface-tint)';
+    const col = isVienna ? 'var(--warning)' : 'var(--text-dark)';
+    return `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border border-warm" style="background: ${bg}; color: ${col};">${escapeHtml(loc)}</span>`;
+}
+
 function renderInventory() {
+    const locPillsWrap = document.getElementById('invLocationPills');
+    if (locPillsWrap) {
+        const locs = [
+            { id: 'all', label: 'All Locations' },
+            { id: 'Burke', label: 'Burke' },
+            { id: 'Vienna', label: 'Vienna' }
+        ];
+        locPillsWrap.innerHTML = locs.map(l => `
+            <button class="pill ${invLocationFilter === l.id ? 'active' : ''}" data-loc="${escapeHtml(l.id)}" onclick="setInvLocationFilter(this.dataset.loc)">
+                ${escapeHtml(l.label)}
+            </button>
+        `).join('');
+    }
+
     const tags = [...new Set(state.inventory.map(i => i.tag).filter(Boolean))].sort();
     const pills = [
         { id: 'all', label: 'All' },
@@ -2438,20 +2546,26 @@ function renderInventory() {
 
     const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
     const filtered = state.inventory.filter(item => {
+        const loc = item.location || 'Burke';
+        if (invLocationFilter !== 'all' && loc !== invLocationFilter) return false;
         if (invFilter === 'low' && !(item.qty <= item.alertLevel)) return false;
         if (invFilter === 'empty' && item.qty !== 0) return false;
         if (invFilter.startsWith('tag:') && item.tag !== invFilter.slice(4)) return false;
-        if (q && !`${item.name} ${item.tag} ${item.unit}`.toLowerCase().includes(q)) return false;
+        if (q && !`${item.name} ${item.tag} ${item.unit} ${loc}`.toLowerCase().includes(q)) return false;
         return true;
     });
 
-    ['name', 'unit', 'tag', 'qty', 'status'].forEach(c => {
+    ['name', 'location', 'unit', 'tag', 'qty', 'status'].forEach(c => {
         const el = document.getElementById(`sort-${c}`);
         if (el) el.textContent = c === sortCol ? (sortAsc ? ' ▲' : ' ▼') : '';
     });
 
     filtered.sort((a, b) => {
         let va = a[sortCol], vb = b[sortCol];
+        if (sortCol === 'location') {
+            va = a.location || 'Burke';
+            vb = b.location || 'Burke';
+        }
         if (sortCol === 'status') {
             va = a.qty === 0 ? 0 : (a.qty <= a.alertLevel ? 1 : 2);
             vb = b.qty === 0 ? 0 : (b.qty <= b.alertLevel ? 1 : 2);
@@ -2465,7 +2579,7 @@ function renderInventory() {
     const mob = document.getElementById('inventoryMobileList');
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-9 text-muted">No supplies match your filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-9 text-muted">No supplies match your filter.</td></tr>`;
         mob.innerHTML = `<div class="bg-card border border-warm rounded-2xl p-6 text-center text-sm text-muted">No supplies match your filter.</div>`;
         return;
     }
@@ -2479,6 +2593,7 @@ function renderInventory() {
         return `
         <tr>
             <td class="font-semibold text-main">${escapeHtml(item.name)}</td>
+            <td>${locationBadgeHtml(item.location)}</td>
             <td><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-tint border border-warm">${escapeHtml(item.unit || 'N/A')}</span></td>
             <td><span class="text-xs font-medium px-2.5 py-1 rounded-md" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(item.tag || 'N/A')}</span></td>
             <td>
@@ -2512,6 +2627,7 @@ function renderInventory() {
                 <div class="min-w-0">
                     <div class="font-bold text-main text-base truncate">${escapeHtml(item.name)}</div>
                     <div class="flex flex-wrap gap-1.5 mt-1">
+                        ${locationBadgeHtml(item.location)}
                         <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-tint border border-warm">${escapeHtml(item.unit)}</span>
                         <span class="text-[11px] font-medium px-2 py-0.5 rounded-md" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(item.tag)}</span>
                     </div>
@@ -2562,12 +2678,13 @@ function adjustItemQty(id, delta) {
         if (net === 0) return;
 
         const sign = net > 0 ? `+${net}` : `${net}`;
+        const loc = item.location || 'Burke';
         const logEntry = {
             id: String(Date.now()),
             timestamp: new Date().toISOString(),
             initials: currentUser.initials,
             type: 'Inventory',
-            task: `${item.name} (${sign} ${item.unit || 'units'})`,
+            task: `${item.name} [${loc}] (${sign} ${item.unit || 'units'})`,
             details: `Adjusted from ${startQty} to ${finalQty} ${item.unit || ''}`.trim()
         };
 
@@ -2587,11 +2704,13 @@ function openItemDrawer(id = null) {
         document.getElementById('drawerName').value = item.name;
         document.getElementById('drawerUnit').value = item.unit || '';
         document.getElementById('drawerTag').value = item.tag || '';
+        document.getElementById('drawerLocation').value = item.location || 'Burke';
         document.getElementById('drawerQty').value = item.qty;
         document.getElementById('drawerAlert').value = item.alertLevel;
     } else {
         document.getElementById('drawerTitle').textContent = 'Add Supply Item';
         document.getElementById('drawerItemId').value = '';
+        document.getElementById('drawerLocation').value = 'Burke';
         document.getElementById('drawerQty').value = 1;
         document.getElementById('drawerAlert').value = 5;
     }
@@ -2612,6 +2731,7 @@ function saveDrawerItem(e) {
         name: document.getElementById('drawerName').value.trim(),
         unit: document.getElementById('drawerUnit').value.trim(),
         tag: document.getElementById('drawerTag').value.trim(),
+        location: document.getElementById('drawerLocation').value || 'Burke',
         qty: Math.max(0, parseInt(document.getElementById('drawerQty').value, 10) || 0),
         alertLevel: Math.max(1, parseInt(document.getElementById('drawerAlert').value, 10) || 1),
         updatedAt: new Date().toISOString()
@@ -2621,10 +2741,10 @@ function saveDrawerItem(e) {
     const existingIdx = state.inventory.findIndex(i => String(i.id) === item.id);
     if (existingIdx !== -1) {
         state.inventory[existingIdx] = item;
-        showToast(`Updated "${item.name}"`);
+        showToast(`Updated "${item.name}" (${item.location})`);
     } else {
         state.inventory.push(item);
-        showToast(`Added "${item.name}"`);
+        showToast(`Added "${item.name}" (${item.location})`);
     }
     closeItemDrawer();
     renderAll();
@@ -2660,7 +2780,10 @@ function openRestockModal() {
             return `
             <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-tint border border-warm">
                 <div class="min-w-0">
-                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(i.name)}</div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-sm text-main truncate">${escapeHtml(i.name)}</span>
+                        ${locationBadgeHtml(i.location)}
+                    </div>
                     <div class="text-xs text-muted mt-0.5">Stock: <strong>${i.qty}</strong> ${escapeHtml(i.unit)} • Alert: ${i.alertLevel} • ${escapeHtml(i.tag)}</div>
                 </div>
                 <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background: var(--primary-soft); color: var(--primary);">Order ${suggested} ${escapeHtml(i.unit)}</span>
@@ -2678,7 +2801,7 @@ function copyRestockList() {
     const lowItems = state.inventory.filter(i => i.qty <= i.alertLevel);
     if (!lowItems.length) { showToast('Nothing to copy — stock is healthy'); return; }
     const text = `Gajer Practice Restock Order (${new Date().toLocaleDateString()}):\n` +
-        lowItems.map(i => `- ${i.name} [${i.tag}]: ${i.qty} ${i.unit} left → Suggest ordering ${Math.max(1, (i.alertLevel * 2) - i.qty)} ${i.unit}`).join('\n');
+        lowItems.map(i => `- ${i.name} (${i.location || 'Burke'}) [${i.tag}]: ${i.qty} ${i.unit} left → Suggest ordering ${Math.max(1, (i.alertLevel * 2) - i.qty)} ${i.unit}`).join('\n');
 
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -2694,10 +2817,10 @@ function copyRestockList() {
 function exportRestockCSV() {
     const lowItems = state.inventory.filter(i => i.qty <= i.alertLevel);
     if (!lowItems.length) { showToast('No low stock items to export'); return; }
-    let csv = 'Item Name,Unit,Tag,Current Stock,Alert Level,Suggested Order Qty\n';
+    let csv = 'Item Name,Location,Unit,Tag,Current Stock,Alert Level,Suggested Order Qty\n';
     lowItems.forEach(i => {
         const sug = Math.max(1, (i.alertLevel * 2) - i.qty);
-        csv += `"${i.name.replace(/"/g, '""')}","${(i.unit || '').replace(/"/g, '""')}","${(i.tag || '').replace(/"/g, '""')}",${i.qty},${i.alertLevel},${sug}\n`;
+        csv += `"${i.name.replace(/"/g, '""')}","${(i.location || 'Burke').replace(/"/g, '""')}","${(i.unit || '').replace(/"/g, '""')}","${(i.tag || '').replace(/"/g, '""')}",${i.qty},${i.alertLevel},${sug}\n`;
     });
     downloadCSV(csv, `Gajer_Restock_Order_${new Date().toISOString().split('T')[0]}.csv`);
 }
@@ -3233,7 +3356,7 @@ function renderAdminOperationsOverview() {
             return `
             <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warm bg-tint">
                 <div class="min-w-0">
-                    <div class="font-semibold text-sm text-main truncate">${escapeHtml(item.name)}</div>
+                   <div class="flex items-center gap-2"><span class="font-semibold text-sm text-main truncate">${escapeHtml(item.name)}</span>${locationBadgeHtml(item.location)}</div>
                     <div class="text-xs font-medium mt-0.5" style="color: ${isEmpty ? 'var(--danger)' : 'var(--warning)'};">
                         ${isEmpty ? '🚨 Empty' : `⚠️ Low • ${item.qty} ${escapeHtml(item.unit)} left (Alert ≤ ${item.alertLevel})`}
                     </div>
@@ -3245,11 +3368,107 @@ function renderAdminOperationsOverview() {
     }
 }
 
-function populateAdminAssignmentControls() {
+let assignMode = 'onetime'; // 'onetime' | 'recurring'
+let selectedAssignees = new Set();
+let adminPanelOpen = { assignments: false, rules: false };
+
+function toggleAdminCollapsible(panelKey) {
+    adminPanelOpen[panelKey] = !adminPanelOpen[panelKey];
+    syncAdminCollapsibles();
+}
+
+function syncAdminCollapsibles() {
+    ['assignments', 'rules'].forEach(key => {
+        const body = document.getElementById(`collapsible-${key}`);
+        const chev = document.getElementById(`chevron-${key}`);
+        if (body) body.classList.toggle('hidden', !adminPanelOpen[key]);
+        if (chev) chev.style.transform = adminPanelOpen[key] ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+}
+
+function setAssignMode(mode) {
+    assignMode = mode === 'recurring' ? 'recurring' : 'onetime';
+    const isRec = assignMode === 'recurring';
+    document.getElementById('assignModeBtnOnetime')?.classList.toggle('active', !isRec);
+    document.getElementById('assignModeBtnRecurring')?.classList.toggle('active', isRec);
+    document.getElementById('assignDueDateWrap')?.classList.toggle('hidden', isRec);
+    document.getElementById('assignFrequencyWrap')?.classList.toggle('hidden', !isRec);
+    document.getElementById('assignRecurringOptions')?.classList.toggle('hidden', !isRec);
+
+    const dueInput = document.getElementById('assignDueDate');
+    if (dueInput) dueInput.required = !isRec;
+
+    updateRuleScheduleUI();
+    updateAssignSubmitLabel();
+}
+
+function toggleAssignUserPill(email) {
+    const target = String(email || '').trim().toLowerCase();
+    if (!target) return;
+    if (selectedAssignees.has(target)) selectedAssignees.delete(target);
+    else selectedAssignees.add(target);
+    renderAssignUserPills();
+}
+
+function toggleAllAssignUsers() {
     const activeUsers = state.users.filter(u => u.active);
-    const userOpts = activeUsers.map(u =>
-        `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.initials)})</option>`
-    ).join('') || `<option value="" disabled selected>No active users</option>`;
+    if (selectedAssignees.size === activeUsers.length) {
+        selectedAssignees.clear();
+    } else {
+        activeUsers.forEach(u => selectedAssignees.add(u.email));
+    }
+    renderAssignUserPills();
+}
+
+function renderAssignUserPills() {
+    const wrap = document.getElementById('assignUserPills');
+    const countEl = document.getElementById('assignSelectedCount');
+    const toggleAllBtn = document.getElementById('assignSelectAllBtn');
+    if (!wrap) return;
+
+    const activeUsers = state.users.filter(u => u.active);
+    // Drop any emails that are no longer active
+    const activeSet = new Set(activeUsers.map(u => u.email));
+    [...selectedAssignees].forEach(email => {
+        if (!activeSet.has(email)) selectedAssignees.delete(email);
+    });
+
+    if (activeUsers.length === 0) {
+        wrap.innerHTML = `<span class="text-xs text-muted">No active users available.</span>`;
+    } else {
+        wrap.innerHTML = activeUsers.map(u => {
+            const isSel = selectedAssignees.has(u.email);
+            return `
+            <button type="button" class="pill ${isSel ? 'active' : ''}"
+                    data-email="${escapeHtml(u.email)}" onclick="toggleAssignUserPill(this.dataset.email)">
+                <span>${isSel ? '✓ ' : ''}${escapeHtml(u.name || u.email)}</span>
+                <span class="opacity-75 text-[11px]">(${escapeHtml(u.initials)})</span>
+            </button>`;
+        }).join('');
+    }
+
+    if (countEl) countEl.textContent = `(${selectedAssignees.size} selected)`;
+    if (toggleAllBtn) {
+        toggleAllBtn.textContent = (activeUsers.length > 0 && selectedAssignees.size === activeUsers.length)
+            ? 'Clear All'
+            : 'Select All';
+    }
+    updateAssignSubmitLabel();
+}
+
+function updateAssignSubmitLabel() {
+    const btn = document.getElementById('assignSubmitBtn');
+    if (!btn) return;
+    const count = selectedAssignees.size;
+    if (assignMode === 'recurring') {
+        btn.textContent = count > 1 ? `+ Save Rules (${count} Staff)` : '+ Save Auto-Assign Rule';
+    } else {
+        btn.textContent = count > 1 ? `+ Assign to ${count} Staff` : '+ Assign Task';
+    }
+}
+
+function populateAdminAssignmentControls() {
+    renderAssignUserPills();
 
     const procOptions = state.procedures.map(p =>
         `<option value="tasklist|${escapeHtml(p.id)}">✓ ${escapeHtml(p.name)}</option>`
@@ -3270,27 +3489,14 @@ function populateAdminAssignmentControls() {
         ${singleTaskOptions ? `<optgroup label="Individual Tasks (from Tasklists)">${singleTaskOptions}</optgroup>` : ''}
     `;
 
-    ['otAssignUser', 'ruleAssignUser'].forEach(selId => {
-        const sel = document.getElementById(selId);
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = userOpts;
-        if (prev && activeUsers.some(u => u.email === prev)) sel.value = prev;
-    });
-
-    ['otAssignItem', 'ruleAssignItem'].forEach(selId => {
-        const sel = document.getElementById(selId);
-        if (!sel) return;
+    const sel = document.getElementById('assignItem');
+    if (sel) {
         const prev = sel.value;
         sel.innerHTML = itemOpts;
-        if (prev && [...sel.options].some(o => o.value === prev)) {
-            sel.value = prev;
-        } else if (selId === 'ruleAssignItem' && state.procedures.length > 0) {
-            sel.value = `tasklist|${state.procedures[0].id}`;
-        }
-    });
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
 
-    const dueInput = document.getElementById('otAssignDueDate');
+    const dueInput = document.getElementById('assignDueDate');
     if (dueInput && !dueInput.value) {
         dueInput.value = getTodayStr();
     }
@@ -3313,14 +3519,14 @@ function populateAdminAssignmentControls() {
         filterUserSel.value = (prev === 'all' || state.users.some(u => u.email === prev)) ? prev : 'all';
     }
 
-    toggleCustomTaskInput('ot');
-    toggleCustomTaskInput('rule');
-    updateRuleScheduleUI();
+    toggleUnifiedCustomInput();
+    setAssignMode(assignMode);
+    syncAdminCollapsibles();
 }
 
-function toggleCustomTaskInput(prefix) {
-    const sel = document.getElementById(`${prefix}AssignItem`);
-    const input = document.getElementById(`${prefix}CustomTitle`);
+function toggleUnifiedCustomInput() {
+    const sel = document.getElementById('assignItem');
+    const input = document.getElementById('assignCustomTitle');
     if (!sel || !input) return;
     const isCustom = sel.value === 'custom|CUSTOM';
     input.classList.toggle('hidden', !isCustom);
@@ -3332,7 +3538,7 @@ function toggleRuleDayPill(btn) {
 }
 
 function updateRuleScheduleUI() {
-    const freq = document.getElementById('ruleFrequency')?.value || 'Daily';
+    const freq = document.getElementById('assignFrequency')?.value || 'Daily';
     document.getElementById('ruleDaysOfWeekWrap')?.classList.toggle('hidden', freq !== 'Daily');
     document.getElementById('ruleSingleDayWrap')?.classList.toggle('hidden', freq !== 'Weekly');
     document.getElementById('ruleQuarterPatternWrap')?.classList.toggle('hidden', freq !== 'Quarterly');
@@ -3367,29 +3573,32 @@ function formatRuleScheduleLabel(rule) {
 
 function renderAdminRules() {
     const container = document.getElementById('adminRulesList');
+    const badge = document.getElementById('adminRulesCountBadge');
+    const activeCount = state.assignmentRules.filter(r => r.active).length;
+    if (badge) badge.textContent = `${activeCount} active`;
     if (!container) return;
 
     if (state.assignmentRules.length === 0) {
-        container.innerHTML = `<div class="text-sm text-muted py-3 text-center rounded-xl bg-tint border border-warm">No recurring auto-assign rules configured yet.</div>`;
+        container.innerHTML = `<div class="text-sm text-muted py-4 text-center rounded-xl bg-tint border border-warm">No recurring auto-assign rules configured yet.</div>`;
         return;
     }
 
     container.innerHTML = state.assignmentRules.map(r => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-tint border border-warm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-tint border border-warm">
             <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-semibold text-sm text-main">${escapeHtml(r.title)}</span>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-soft); color: var(--primary);">${escapeHtml(getUserDisplayName(r.assigneeEmail))}</span>
                     ${!r.active ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--danger-soft); color: var(--danger);">Paused</span>` : ''}
                 </div>
                 <div class="text-xs text-muted mt-1">↻ ${escapeHtml(formatRuleScheduleLabel(r))}${r.notes ? ` • ${escapeHtml(r.notes)}` : ''}</div>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
                 <button type="button" class="switch-btn ${r.active ? 'on' : ''}" title="${r.active ? 'Active — click to pause' : 'Paused — click to resume'}"
                         data-id="${escapeHtml(r.id)}" onclick="toggleRuleActive(this.dataset.id)" aria-label="Toggle rule"></button>
-                <button type="button" class="btn-icon" style="min-width: 34px; min-height: 34px; color: var(--danger);"
+                <button type="button" class="btn-icon" style="min-width: 32px; min-height: 32px; color: var(--danger);"
                         data-id="${escapeHtml(r.id)}" onclick="deleteAssignmentRule(this.dataset.id)" title="Delete rule">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                 </button>
             </div>
         </div>
@@ -3398,6 +3607,9 @@ function renderAdminRules() {
 
 function renderAdminAssignments() {
     const container = document.getElementById('adminAssignmentsList');
+    const badge = document.getElementById('adminAssignCountBadge');
+    const openCount = state.assignments.filter(a => a.status === 'pending').length;
+    if (badge) badge.textContent = `${openCount} open`;
     if (!container) return;
 
     const today = getTodayStr();
@@ -3414,7 +3626,7 @@ function renderAdminAssignments() {
         if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
         if (a.status === 'pending') return (a.dueDate || '').localeCompare(b.dueDate || '');
         return new Date(b.completedAt || 0) - new Date(a.completedAt || 0);
-    }).slice(0, 40);
+    }).slice(0, 50);
 
     if (filtered.length === 0) {
         container.innerHTML = `<div class="text-sm text-muted py-4 text-center rounded-xl bg-tint border border-warm">No matching task assignments.</div>`;
@@ -3439,25 +3651,25 @@ function renderAdminAssignments() {
         }
 
         return `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-tint border border-warm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-tint border border-warm">
             <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-semibold text-sm text-main">${escapeHtml(a.title)}</span>
                     <span class="text-xs font-medium text-muted">→ <strong class="text-main">${escapeHtml(getUserDisplayName(a.assigneeEmail))}</strong></span>
                     ${a.ruleId ? `<span class="text-[10px] font-semibold text-muted">↻ Auto</span>` : ''}
                 </div>
                 ${a.notes ? `<div class="text-xs text-muted mt-0.5">${escapeHtml(a.notes)}</div>` : ''}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="${badgeStyle}">${escapeHtml(badgeText)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="${badgeStyle}">${escapeHtml(badgeText)}</span>
                 ${isDone ? `
-                <button type="button" class="btn btn-secondary" style="min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.75rem;"
+                <button type="button" class="btn btn-secondary" style="min-height: 28px; padding: 0.2rem 0.55rem; font-size: 0.72rem;"
                         data-id="${escapeHtml(a.id)}" onclick="undoCompletedAssignment(this.dataset.id)" title="Reopen task">
                     Reopen
                 </button>` : ''}
-                <button type="button" class="btn-icon" style="min-width: 32px; min-height: 32px; color: var(--danger);"
+                <button type="button" class="btn-icon" style="min-width: 30px; min-height: 30px; color: var(--danger);"
                         data-id="${escapeHtml(a.id)}" onclick="deleteAssignment(this.dataset.id)" title="Remove assignment">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                 </button>
             </div>
         </div>`;
@@ -3484,60 +3696,65 @@ function resolveAssignableItem(rawVal, customTitle = '') {
     };
 }
 
-function handleCreateOneTimeAssignment(e) {
+function handleCreateAssignmentOrRule(e) {
     e.preventDefault();
-    const assigneeEmail = document.getElementById('otAssignUser').value.trim().toLowerCase();
-    const itemVal = document.getElementById('otAssignItem').value;
-    const dueDate = document.getElementById('otAssignDueDate').value;
-    const customTitle = document.getElementById('otCustomTitle').value.trim();
-    const notes = document.getElementById('otAssignNotes').value.trim();
-    if (!assigneeEmail || !itemVal || !dueDate) return;
+    const assignees = [...selectedAssignees];
+    if (assignees.length === 0) {
+        showToast('Select at least one staff member to assign.');
+        return;
+    }
 
+    const itemVal = document.getElementById('assignItem').value;
+    const customTitle = document.getElementById('assignCustomTitle').value.trim();
+    const notes = document.getElementById('assignNotes').value.trim();
     const { itemType, refId, title } = resolveAssignableItem(itemVal, customTitle);
     if (!title) {
         showToast('Please enter a title for the custom task.');
         return;
     }
 
-    const assignment = {
-        id: 'asgn_' + Date.now(),
-        ruleId: '',
-        assigneeEmail,
-        itemType,
-        refId,
-        title,
-        dueDate,
-        status: 'pending',
-        assignedBy: currentUser.initials,
-        notes,
-        createdAt: new Date().toISOString(),
-        completedAt: '',
-        completedBy: ''
-    };
+    const baseTs = Date.now();
+    const nowIso = new Date().toISOString();
 
-    state.assignments.unshift(assignment);
-    document.getElementById('otCustomTitle').value = '';
-    document.getElementById('otAssignNotes').value = '';
-    renderAll();
-    showToast(`Assigned "${title}" to ${getUserDisplayName(assigneeEmail)} (due ${formatDueDateDisplay(dueDate)})`);
-    apiPost('upsertAssignment', { assignment });
-}
+    if (assignMode === 'onetime') {
+        const dueDate = document.getElementById('assignDueDate').value;
+        if (!dueDate) {
+            showToast('Please choose a due date.');
+            return;
+        }
 
-function handleCreateRecurringRule(e) {
-    e.preventDefault();
-    const assigneeEmail = document.getElementById('ruleAssignUser').value.trim().toLowerCase();
-    const itemVal = document.getElementById('ruleAssignItem').value;
-    const frequency = document.getElementById('ruleFrequency').value;
-    const customTitle = document.getElementById('ruleCustomTitle').value.trim();
-    const notes = document.getElementById('ruleNotes').value.trim();
-    if (!assigneeEmail || !itemVal) return;
+        const created = assignees.map((email, idx) => ({
+            id: `asgn_${baseTs}_${idx}`,
+            ruleId: '',
+            assigneeEmail: email,
+            itemType,
+            refId,
+            title,
+            dueDate,
+            status: 'pending',
+            assignedBy: currentUser.initials,
+            notes,
+            createdAt: nowIso,
+            completedAt: '',
+            completedBy: ''
+        }));
 
-    const { itemType, refId, title } = resolveAssignableItem(itemVal, customTitle);
-    if (!title) {
-        showToast('Please enter a title for the custom recurring task.');
+        state.assignments.unshift(...created);
+        document.getElementById('assignCustomTitle').value = '';
+        document.getElementById('assignNotes').value = '';
+        selectedAssignees.clear();
+        renderAll();
+
+        const who = assignees.length === 1
+            ? getUserDisplayName(assignees[0])
+            : `${assignees.length} staff members`;
+        showToast(`Assigned "${title}" to ${who} (due ${formatDueDateDisplay(dueDate)})`);
+        apiPost('batchUpsertAssignments', { assignments: created });
         return;
     }
 
+    // Recurring mode
+    const frequency = document.getElementById('assignFrequency').value;
     let scheduleConfig = '';
     if (frequency === 'Daily') {
         const picked = [...document.querySelectorAll('.rule-day-pill.active')].map(b => b.dataset.day);
@@ -3556,9 +3773,9 @@ function handleCreateRecurringRule(e) {
         scheduleConfig = `${qMonths}|${dom}`;
     }
 
-    const rule = {
-        id: 'rule_' + Date.now(),
-        assigneeEmail,
+    const createdRules = assignees.map((email, idx) => ({
+        id: `rule_${baseTs}_${idx}`,
+        assigneeEmail: email,
         itemType,
         refId,
         title,
@@ -3568,14 +3785,19 @@ function handleCreateRecurringRule(e) {
         active: true,
         lastGeneratedDate: '',
         createdBy: currentUser.initials
-    };
+    }));
 
-    state.assignmentRules.unshift(rule);
-    document.getElementById('ruleCustomTitle').value = '';
-    document.getElementById('ruleNotes').value = '';
+    state.assignmentRules.unshift(...createdRules);
+    document.getElementById('assignCustomTitle').value = '';
+    document.getElementById('assignNotes').value = '';
+    selectedAssignees.clear();
     renderAll();
-    showToast(`Saved ${frequency.toLowerCase()} rule for ${getUserDisplayName(assigneeEmail)}`);
-    apiPost('upsertAssignmentRule', { rule });
+
+    const who = assignees.length === 1
+        ? getUserDisplayName(assignees[0])
+        : `${assignees.length} staff members`;
+    showToast(`Saved ${frequency.toLowerCase()} rule for ${who}`);
+    apiPost('batchUpsertAssignmentRules', { rules: createdRules });
 }
     
 function toggleRuleActive(ruleId) {
@@ -3785,10 +4007,10 @@ function downloadCSV(csv, filename) {
 }
 
 function exportInventoryCSV() {
-    let csv = 'Item Name,Unit,Tag,Current Unopened Stock,Alert Level,Status\n';
+    let csv = 'Item Name,Location,Unit,Tag,Current Unopened Stock,Alert Level,Status\n';
     state.inventory.forEach(item => {
         const status = item.qty === 0 ? 'Empty' : (item.qty <= item.alertLevel ? 'Low Stock' : 'Adequate');
-        csv += `"${item.name.replace(/"/g, '""')}","${(item.unit || '').replace(/"/g, '""')}","${(item.tag || '').replace(/"/g, '""')}",${item.qty},${item.alertLevel},"${status}"\n`;
+        csv += `"${item.name.replace(/"/g, '""')}","${(item.location || 'Burke').replace(/"/g, '""')}","${(item.unit || '').replace(/"/g, '""')}","${(item.tag || '').replace(/"/g, '""')}",${item.qty},${item.alertLevel},"${status}"\n`;
     });
     downloadCSV(csv, `Gajer_Inventory_Export_${new Date().toISOString().split('T')[0]}.csv`);
 }
@@ -3826,6 +4048,7 @@ function handleCSVImport(event) {
 
         const headers = parseCSVRow(rows[0]).map(h => h.toLowerCase());
         const nameIdx = headers.findIndex(h => h.includes('name'));
+        const locIdx = headers.findIndex(h => h.includes('loc'));
         const unitIdx = headers.findIndex(h => h === 'unit');
         const tagIdx = headers.findIndex(h => h === 'tag' || h.includes('category'));
         const qtyIdx = headers.findIndex(h => h.includes('stock') || h.includes('qty') || h.includes('quantity'));
@@ -3843,18 +4066,22 @@ function handleCSVImport(event) {
             const row = parseCSVRow(rows[i]);
             if (!row[nameIdx]) continue;
             const name = row[nameIdx];
+            const location = (locIdx !== -1 && row[locIdx]) ? row[locIdx] : 'Burke';
             const unit = unitIdx !== -1 ? row[unitIdx] : 'Each';
             const tag = tagIdx !== -1 ? row[tagIdx] : 'General';
             const qty = Math.max(0, parseInt(row[qtyIdx], 10) || 0);
             const alertLevel = alertIdx !== -1 ? Math.max(1, parseInt(row[alertIdx], 10) || 1) : 1;
 
-            const existing = state.inventory.find(it => it.name.toLowerCase() === name.toLowerCase());
+            const existing = state.inventory.find(it =>
+                it.name.toLowerCase() === name.toLowerCase() &&
+                (it.location || 'Burke').toLowerCase() === location.toLowerCase()
+            );
             if (existing) {
-                Object.assign(existing, { unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() });
+                Object.assign(existing, { location, unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() });
                 batchItems.push({ ...existing });
                 updated++;
             } else {
-                const newItem = { id: String(Date.now() + i), name, unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() };
+                const newItem = { id: String(Date.now() + i), name, location, unit, tag, qty, alertLevel, updatedAt: new Date().toISOString() };
                 state.inventory.push(newItem);
                 batchItems.push(newItem);
                 added++;
