@@ -2873,26 +2873,65 @@ function renderChecklists() {
     }).join('');
 }
 
+let pendingTaskToggles = {};
+let taskToggleTimer = null;
+
+function scheduleTaskToggleFlush() {
+    clearTimeout(taskToggleTimer);
+    if (Object.keys(pendingTaskToggles).length === 0) return;
+    taskToggleTimer = setTimeout(flushPendingTaskToggles, 1500);
+}
+
+function flushPendingTaskToggles() {
+    clearTimeout(taskToggleTimer);
+    taskToggleTimer = null;
+    const updates = Object.values(pendingTaskToggles);
+    if (updates.length === 0) return;
+    pendingTaskToggles = {};
+    apiPost('batchToggleTasks', { updates: updates });
+}
+
 function toggleTask(id) {
     const task = state.tasks.find(t => String(t.id) === String(id));
     if (!task) return;
     task.done = !task.done;
+    pendingTaskToggles[String(task.id)] = {
+        id: task.id,
+        procedureId: task.procedureId,
+        done: task.done
+    };
     renderAll();
-    apiPost('toggleTask', { id: task.id, done: task.done });
+    scheduleTaskToggleFlush();
 }
-
 
 async function completeProcedure(procId) {
     const proc = state.procedures.find(p => String(p.id) === String(procId));
     const pTasks = state.tasks.filter(t => String(t.procedureId) === String(procId));
     if (!proc || pTasks.length === 0 || !pTasks.every(t => t.done)) return;
 
+    // Pause queued checkbox sync while the confirmation modal is open
+    clearTimeout(taskToggleTimer);
+    taskToggleTimer = null;
+
     const { assignment, isCovering } = findTargetAssignmentForProcedure(procId);
     const confirmMsg = isCovering && assignment
         ? 'Sign off "' + proc.name + '" as ' + currentUser.initials + ' (covering for ' + getUserDisplayName(assignment.assigneeEmail) + ')?'
         : 'Sign off "' + proc.name + '" as ' + currentUser.initials + '?';
     const ok = await showConfirm('Sign Off Tasklist?', confirmMsg, 'Sign Off');
-    if (!ok) return;
+    if (!ok) {
+        scheduleTaskToggleFlush();
+        return;
+    }
+
+    // Cancel pending checkbox writes for this tasklist since Sign Off resets them
+    Object.keys(pendingTaskToggles).forEach(function(taskId) {
+        if (String(pendingTaskToggles[taskId].procedureId) === String(procId)) {
+            delete pendingTaskToggles[taskId];
+        }
+    });
+    if (Object.keys(pendingTaskToggles).length > 0) {
+        scheduleTaskToggleFlush();
+    }
 
     const now = new Date().toISOString();
     const coverDetail = isCovering && assignment
